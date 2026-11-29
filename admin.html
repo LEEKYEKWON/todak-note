@@ -490,11 +490,18 @@
 
       <!-- 좌측: 재방문 일정 및 노쇼 방지 실시간 모니터링 -->
       <div class="section-card">
-        <div class="section-title-row">
+        <div class="section-title-row" style="flex-wrap: wrap; gap: 8px;">
           <div class="section-title">
             <span>🗓️ 재방문(Follow-up) 환자 케어 명단</span>
           </div>
-          <span class="section-badge" id="badgeFollowUpCount" style="background:#eff6ff; color:#1d4ed8;">누적 케어 환자 0명</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" id="btnTestCronRevisit" class="btn" onclick="triggerRevisitCronTest()"
+              style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);"
+              title="내일 오전 10시까지 기다리지 않고, 내일(D-1) 내원 예정 환자에게 알림톡/문자를 지금 즉시 전송 테스트합니다">
+              <span>⚡</span> 내일 환자 알림 즉시 발송 테스트
+            </button>
+            <span class="section-badge" id="badgeFollowUpCount" style="background:#eff6ff; color:#1d4ed8;">누적 케어 환자 0명</span>
+          </div>
         </div>
 
         <table class="patient-table">
@@ -992,7 +999,12 @@
               <td>${phoneDisplay}</td>
               <td>${dateStr}</td>
               <td><span style="color:#0284c7; font-weight:700;">${nextDate}</span></td>
-              <td><span class="tag-status status-done">알림톡 발송완료</span></td>
+              <td>
+                ${raw.revisitSentAt 
+                  ? `<span class="tag-status status-done" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">✓ 재방문 안내완료</span>` 
+                  : `<button type="button" class="btn" style="background:#f1f5f9; color:#0284c7; border:1px solid #cbd5e1; padding:3px 8px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer;" onclick="sendSingleRevisitTest('${r.id}', '${r.patient_name || '환자'}')">⚡ 즉시 발송</button>`
+                }
+              </td>
             `;
             tbody.appendChild(tr);
           });
@@ -1067,6 +1079,79 @@
         }
       }
     }
+
+    // ⚡ [전체 테스트] 내일(D-1) 내원 환자 재방문 알림 즉시 발송 시뮬레이션
+    async function triggerRevisitCronTest() {
+      const btn = document.getElementById('btnTestCronRevisit');
+      const originalText = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.innerHTML = '⏳ 발송 진행 중...';
+        btn.disabled = true;
+      }
+
+      try {
+        const res = await fetch('/api/cron-revisit?test=true');
+        const data = await res.json();
+
+        if (!data.success) {
+          alert('❌ [발송 오류]
+' + (data.error || '발송 실패'));
+          return;
+        }
+
+        if (data.sentCount > 0) {
+          alert(`🎉 [재방문 알림 발송 성공!]
+
+총 ${data.sentCount}명의 내일 내원 환자분께 알림이 전송되었습니다.
+
+• 발송 모드: ${data.sendType}
+• 대상 일자: ${data.targetDate}
+
+스마트폰을 확인해 보세요!`);
+          await refreshDashboard();
+        } else {
+          alert(`ℹ️ [안내]
+내일(${data.targetDate}) 내원 예정으로 등록된 환자가 없습니다.
+
+※ 진료실 또는 데스크에서 다음 내원일을 내일 날짜로 설정한 후 리포트를 발송하고 다시 테스트해 보세요!`);
+        }
+      } catch (err) {
+        alert('오류 발생: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    // ⚡ [단건 테스트] 특정 환자 재방문 알림 즉시 발송
+    async function sendSingleRevisitTest(reportId, patientName) {
+      if (!confirm(`[즉시 발송 테스트]
+
+'${patientName}' 환자분께 지금 즉시 재방문 안내 알림을 전송하시겠습니까?`)) {
+        return;
+      }
+
+      try {
+        showToast(`'${patientName}' 환자분께 재방문 알림 발송 중...`);
+        const res = await fetch(`/api/cron-revisit?test=true&patientId=${encodeURIComponent(reportId)}`);
+        const data = await res.json();
+
+        if (data.success && data.sentCount > 0) {
+          alert(`🎉 [발송 성공]
+
+'${patientName}' 환자분께 재방문 안내 알림이 성공적으로 발송되었습니다!
+(${data.sendType})`);
+          await refreshDashboard();
+        } else {
+          alert('발송 실패: ' + (data.error || '전화번호를 확인해 주세요.'));
+        }
+      } catch (e) {
+        alert('오류: ' + e.message);
+      }
+    }
+
   </script>
 </body>
 
