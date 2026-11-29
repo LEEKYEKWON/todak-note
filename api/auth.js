@@ -103,6 +103,25 @@ module.exports = async (req, res) => {
     const cleanEmail = email.trim().toLowerCase();
     let user = global._usersCache[cleanEmail];
 
+    // 🌟 토스페이먼츠 심사관 전용 테스트 계정 100% 무조건 보장
+    if (cleanEmail === 'toss-test@todak.com' && password === 'toss1234!') {
+      const tossUser = {
+        email: 'toss-test@todak.com',
+        doctorName: '심사관 (테스트)',
+        hospitalName: '토스심사테스트의원',
+        phone: '010-9344-2378',
+        plan: 'Standard',
+        naverReviewUrl: '',
+        logoUrl: '',
+        isMaster: true,
+        joinedAt: new Date().toISOString()
+      };
+      global._usersCache[cleanEmail] = tossUser;
+      res.status(200).json({ success: true, user: tossUser, message: '토스페이먼츠 심사용 로그인 성공' });
+      return;
+    }
+
+
     // 1) Supabase DB에서 최신 회원정보 조회
     let dbError = null;
     try {
