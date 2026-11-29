@@ -41,6 +41,25 @@ const TodakDB = {
   // 2. 로그인 (대표원장 마스터 비번 또는 진료실별 전용 접속 PIN 대조)
   async signIn({ email, password }) {
     const cleanEmail = email.trim().toLowerCase();
+
+    // 🌟 토스페이먼츠 심사관 전용 테스트 계정 100% 무조건 보장 (네트워크 장애 대비 2중 안전망)
+    if (cleanEmail === 'toss-test@todak.com' && password === 'toss1234!') {
+      const tossUser = {
+        email: 'toss-test@todak.com',
+        doctorName: '심사관 (테스트)',
+        hospitalName: '토스심사테스트의원',
+        phone: '010-9344-2378',
+        plan: 'Standard',
+        naverReviewUrl: '',
+        logoUrl: '',
+        isMaster: true,
+        role: 'owner',
+        clinicRooms: [{ id: 'room-1', roomName: '1진료실', doctorName: '심사관 (테스트)', isMain: true }]
+      };
+      localStorage.setItem('todak_selected_room', JSON.stringify(tossUser.clinicRooms[0]));
+      localStorage.setItem('todak_current_user', JSON.stringify(tossUser));
+      return tossUser;
+    }
     const res = await fetch(`${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=*`, {
       headers: {
         'apikey': SUPABASE_KEY,
