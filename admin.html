@@ -1094,8 +1094,7 @@
         const data = await res.json();
 
         if (!data.success) {
-          alert('❌ [발송 오류]
-' + (data.error || '발송 실패'));
+          alert(`❌ [발송 오류]\n${data.error || '발송 실패'}`);
           return;
         }
 
