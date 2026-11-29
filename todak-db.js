@@ -1,3 +1,8 @@
+// 레거시 전역 오염 키 자동 정리
+if (typeof localStorage !== 'undefined' && localStorage.getItem('todak_kakao_delay')) {
+  try { localStorage.removeItem('todak_kakao_delay'); } catch(e) {}
+}
+
 // 토닥토닥노트 데이터 계층 통일 모듈 (Supabase Direct SDK)
 const SUPABASE_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
@@ -346,6 +351,10 @@ const TodakDB = {
   // 규격 통일 헬퍼 (DB 컬럼 값 그대로 정규화)
   normalizeUser(row) {
     if (!row) return null;
+    const cleanEmail = (row.email || '').trim().toLowerCase();
+    const accountDelayKey = cleanEmail ? `todak_kakao_delay_${cleanEmail}` : 'todak_kakao_delay_default';
+    const savedDelay = typeof localStorage !== 'undefined' ? localStorage.getItem(accountDelayKey) : null;
+    const resolvedDelay = savedDelay ? parseInt(savedDelay, 10) : (row.kakao_delay_minutes || row.kakaoDelayMinutes || 10);
     let rooms = [];
     if (Array.isArray(row.clinic_rooms)) rooms = row.clinic_rooms;
     else if (Array.isArray(row.clinicRooms)) rooms = row.clinicRooms;
@@ -385,7 +394,7 @@ const TodakDB = {
       naverReviewUrl: row.naver_review_url || row.naverReviewUrl || '',
       logoUrl: row.logo_url || row.logoUrl || '',
       joinedAt: row.created_at || row.joinedAt,
-      kakaoDelayMinutes: parseInt(row.kakao_delay_minutes || row.kakaoDelayMinutes || localStorage.getItem('todak_kakao_delay') || 10, 10),
+      kakaoDelayMinutes: parseInt(resolvedDelay, 10),
       clinicRooms: rooms
     };
   }

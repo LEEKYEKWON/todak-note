@@ -2424,7 +2424,7 @@
       showToast('🗑️ 진료실 입력 내용이 깨끗하게 비워졌습니다.');
     }
 
-    // ⏱️ 카카오 알림톡 예약 발송 지연 시간 읽기 (계정별 100% 독립 분리, 기본값: 10분)
+    // ⏱️ 카카오 알림톡 예약 발송 지연 시간 읽기 (계정별 전용 키 1순위 최우선)
     function getKakaoDelayMinutes() {
       let userEmail = '';
       const userStr = localStorage.getItem('todak_current_user');
@@ -2432,13 +2432,19 @@
         try {
           const u = JSON.parse(userStr);
           if (u.email) userEmail = u.email;
-          if (u.kakaoDelayMinutes) return parseInt(u.kakaoDelayMinutes, 10);
         } catch (e) {}
       }
       const clean = (userEmail || '').trim().toLowerCase();
       const accountKey = clean ? `todak_kakao_delay_${clean}` : 'todak_kakao_delay_default';
-      const delayStr = localStorage.getItem(accountKey) || localStorage.getItem('todak_kakao_delay');
-      return delayStr ? parseInt(delayStr, 10) : 10;
+      const saved = localStorage.getItem(accountKey);
+      if (saved) return parseInt(saved, 10);
+      if (userStr) {
+        try {
+          const u = JSON.parse(userStr);
+          if (u.kakaoDelayMinutes) return parseInt(u.kakaoDelayMinutes, 10);
+        } catch (e) {}
+      }
+      return 10;
     }
 
     function updateKakaoDelayButtonLabels() {
