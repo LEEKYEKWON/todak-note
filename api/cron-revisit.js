@@ -228,6 +228,7 @@ module.exports = async (req, res) => {
       const hospName = (r.hospital_name || raw.hospitalName || '토닥토닥 안심진료').replace(/^[🏥🏢🏛️\s]+/, '').trim();
       let patientName = (r.patient_name || raw.patientName || '환자').trim();
       patientName = patientName.replace(/^([^(\n]+?)\s*님(?=\s*\(|$)/, '$1').trim();
+      patientName = patientName.replace(/\s*\([^)]*\)/g, '').trim(); // (만 72세) 등 나이/괄호 제거하여 순수 이름만 추출
       const doctorName = (raw.doctorName || '담당 원장').replace(/원장\s*$/, '').trim();
       const roomName = raw.roomName || '1진료실';
       const visitDateText = r.next_visit_date || raw.nextVisitDate || targetYMD;
