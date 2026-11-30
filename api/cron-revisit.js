@@ -9,8 +9,8 @@ const SOLAPI_API_KEY = process.env.SOLAPI_API_KEY || 'NCSK8Y3GEABTX0B0KKZJU8';
 const SOLAPI_API_SECRET = process.env.SOLAPI_API_SECRET || 'ANWFHRCJW1UD3OTT9TBJTO2XEQ1N3GED';
 const SENDER_PHONE = process.env.SENDER_PHONE || '01093442378';
 const KAKAO_CHANNEL_ID = process.env.KAKAO_CHANNEL_ID || 'KA01PF261113043443940D6zsL0yN1b6';
-// 🌟 카카오 검수 완료 후 발급되는 신규 템플릿 ID (환경변수 또는 여기에 지정)
-const KAKAO_REVISIT_TEMPLATE_ID = process.env.KAKAO_REVISIT_TEMPLATE_ID || '';
+// 🌟 카카오 검수 완료 후 발급된 신규 템플릿 ID (2026-11-30 승인 완료)
+const KAKAO_REVISIT_TEMPLATE_ID = process.env.KAKAO_REVISIT_TEMPLATE_ID || 'KA01TP261129070122825R0ak2ByLfxW';
 
 function getSolapiAuthHeader() {
   const date = new Date().toISOString();
@@ -242,7 +242,7 @@ module.exports = async (req, res) => {
       } catch (e) {}
       const cleanUrl = shortUrl.replace(/^https?:\/\//i, '');
 
-      // 🌟 카카오 알림톡 템플릿 변수 (솔라피에 등록한 규격과 100% 일치)
+      // 🌟 카카오 알림톡 템플릿 변수 (솔라피 승인 규격과 100% 일치 - 7개 항목)
       const kakaoVariables = {
         '#{병원명}': hospName,
         '#{환자명}': patientName,
@@ -250,11 +250,25 @@ module.exports = async (req, res) => {
         '#{예약일시}': visitDateText,
         '#{진료실}': roomName,
         '#{안내메모}': visitNotice,
-        '#{병원전화번호}': hospPhone,
-        '#{리포트링크}': cleanUrl
+        '#{병원전화번호}': hospPhone
       };
 
-      // 대체 문자 (LMS) 본문
+      // 🌟 카카오 알림톡 본문 (치환 규격)
+      const ataText = `[${hospName}]
+${patientName} 님, 내일 병원 내원 일정 안내드립니다.
+
+${doctorName} 원장님과의 진료 예약 일정이 내일로 예정되어 있습니다.
+잊지 마시고 편안한 마음으로 내원해 주세요.
+
+■ 예약 일시: ${visitDateText}
+■ 담당 진료실: ${roomName} (${doctorName} 원장)
+■ 안내 메모: ${visitNotice}
+
+바쁘신 일정으로 방문이 어려우시거나 일정 변경이 필요하신 경우, 병원(${hospPhone})으로 미리 연락 주시면 변경을 도와드리겠습니다.
+
+환자분의 빠른 쾌유를 진심으로 응원합니다.`;
+
+      // 대체 문자 (LMS) 본문 (리포트 링크 포함)
       const lmsText = `[${hospName}]
 ${patientName} 님, 내일 병원 내원 일정 안내드립니다.
 
@@ -279,13 +293,13 @@ ${shortUrl}`;
           to: recipientPhone,
           from: SENDER_PHONE,
           type: 'ATA',
+          text: ataText,
           kakaoOptions: {
             pfId: KAKAO_CHANNEL_ID,
             templateId: KAKAO_REVISIT_TEMPLATE_ID,
             variables: kakaoVariables,
             disableSms: false // 카톡 실패 시 문자 대체 발송
-          },
-          text: lmsText
+          }
         };
       } else {
         // 🌟 템플릿 심사 대기 중에는 LMS(장문 문자)로 100% 즉시 확실하게 전달!
