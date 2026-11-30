@@ -645,11 +645,28 @@
             });
 
             // 서버 대기열 항목과 로컬 상태 정밀 병합 (로컬의 최신 상태 우선)
-            const merged = data.queue.map(item => {
-              if (localMap[item.id]) {
-                return localMap[item.id];
+            const merged = data.queue.map(serverItem => {
+              const cleanSPhone = (serverItem.phone || '').replace(/[^0-9]/g, '');
+              const cleanSName = (serverItem.patientName || '').replace(/\s+/g, '');
+              const localMatch = localSaved.find(l => 
+                (l.id && serverItem.id && l.id === serverItem.id) ||
+                (cleanSName && (l.patientName || '').replace(/\s+/g, '') === cleanSName && cleanSPhone.length >= 8 && (l.phone || '').replace(/[^0-9]/g, '') === cleanSPhone)
+              );
+
+              if (localMatch) {
+                return {
+                  ...serverItem,
+                  ...localMatch,
+                  // 로컬에서 이미 변경된 상태와 수정 내용이 우선
+                  status: localMatch.status || serverItem.status || 'pending',
+                  medication: localMatch.medication || serverItem.medication,
+                  nextDate: localMatch.nextDate || serverItem.nextDate,
+                  nextNotice: localMatch.nextNotice || serverItem.nextNotice,
+                  sentAt: localMatch.sentAt || serverItem.sentAt,
+                  scheduledTimestamp: localMatch.scheduledTimestamp || serverItem.scheduledTimestamp
+                };
               }
-              return { ...item, status: item.status || 'pending', timestamp: item.timestamp || Date.now() };
+              return { ...serverItem, status: serverItem.status || 'pending', timestamp: serverItem.timestamp || Date.now() };
             });
 
             // 로컬에만 있는 항목(진료실 직접 발송 및 로컬 저장 건)도 모두 영구 보존!
@@ -841,7 +858,15 @@
       document.getElementById('modalPatientTitle').innerText = `${item.patientName} 리포트 검토${roomLabel}${statusNotice}`;
       document.getElementById('modalPatientPhoneDisplay').innerText = `수신 번호: ${item.phone}`;
       document.getElementById('modalSummaryPreview').innerText = item.summary || '정상 소견';
-      document.getElementById('modalMedInput').value = item.medication || '식후 30분(3일분)';
+      // 1. 처방약 복용법 복원 및 칩 버튼 동기화
+      const curMed = (item.medication || '약국 봉투 안내 참고').trim();
+      document.getElementById('modalMedInput').value = curMed;
+      document.querySelectorAll('#deskModalOverlay .quick-chip-btn').forEach(b => {
+        b.classList.remove('active');
+        if (b.innerText.trim() === curMed) b.classList.add('active');
+      });
+
+      // 2. 안내 메모 복원
       document.getElementById('modalNoticeInput').value = item.nextNotice || '';
 
       // 병원 및 담당 진료실/원장 정보 동적 반영
@@ -876,14 +901,42 @@
       const phoneWarmEl = document.getElementById('phoneWarmMessage');
       if (phoneWarmEl) phoneWarmEl.innerText = item.warmMessage || '늘 건강하시기를 진심으로 응원합니다.';
 
-      // 기존 날짜가 있다면 적용
-      if (item.nextDate) {
+      // 3. 다음 내원일 달력 인풋 및 목업 복원
+      if (item.nextDate && !item.nextDate.includes('수납 데스크')) {
         document.getElementById('phoneNextDate').innerText = item.nextDate;
+        const parsed = parseDateToInputs(item.nextDate);
+        document.getElementById('modalDatePicker').value = parsed.date || '';
+        document.getElementById('modalTimePicker').value = parsed.time || '';
+      } else {
+        document.getElementById('modalDatePicker').value = '';
+        document.getElementById('modalTimePicker').value = '';
+        document.getElementById('phoneNextDate').innerText = '수납 데스크 예약 확인';
       }
 
-      updateModalPhoneView();
+      updateModalPhoneView(true); // preserveNextDate = true
       updateDeskKakaoDelayButtonLabels();
       document.getElementById('deskModalOverlay').style.display = 'flex';
+    }
+
+    // 날짜 문자열(예: "2026년 12월 5일(토) 14:30" 또는 "2026-12-05")에서 input용 날짜/시각 추출
+    function parseDateToInputs(dateStr) {
+      if (!dateStr || dateStr.includes('수납 데스크')) return { date: '', time: '' };
+      const dateMatch = dateStr.match(/(\d{4})[^\d]+(\d{1,2})[^\d]+(\d{1,2})/);
+      let date = '';
+      if (dateMatch) {
+        const y = dateMatch[1];
+        const m = String(dateMatch[2]).padStart(2, '0');
+        const d = String(dateMatch[3]).padStart(2, '0');
+        date = `${y}-${m}-${d}`;
+      }
+      const timeMatch = dateStr.match(/(\d{1,2}):(\d{2})/);
+      let time = '';
+      if (timeMatch) {
+        const h = String(timeMatch[1]).padStart(2, '0');
+        const min = String(timeMatch[2]).padStart(2, '0');
+        time = `${h}:${min}`;
+      }
+      return { date, time };
     }
 
     function closeDeskModal(force) {
@@ -924,7 +977,7 @@
       updateModalPhoneView();
     }
 
-    function updateModalPhoneView() {
+    function updateModalPhoneView(preserveNextDate = false) {
       const medText = document.getElementById('modalMedInput').value.trim() || '약국 봉투 안내 참고';
       const noticeText = document.getElementById('modalNoticeInput').value.trim();
       const dateVal = document.getElementById('modalDatePicker').value;
@@ -933,8 +986,17 @@
       document.getElementById('phoneMed').innerText = medText;
       document.getElementById('phoneNextNotice').innerText = noticeText;
 
-      if (!dateVal) {
-        document.getElementById('phoneNextDate').innerText = '수납 데스크 예약 확인';
+      if (dateVal) {
+        const d = new Date(dateVal);
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        let formatted = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${dayNames[d.getDay()]})`;
+        if (timeVal) formatted += ` ${timeVal}`;
+        document.getElementById('phoneNextDate').innerText = formatted;
+      } else if (!preserveNextDate) {
+        const cur = document.getElementById('phoneNextDate').innerText.trim();
+        if (!cur || cur === '수납 데스크 예약 확인') {
+          document.getElementById('phoneNextDate').innerText = '수납 데스크 예약 확인';
+        }
       }
     }
 
@@ -1148,26 +1210,36 @@
           })
         });
 
+        const sendResult = await res.json().catch(() => ({}));
+        if (!res.ok || sendResult.error) {
+          throw new Error(sendResult.error || `서버 오류 (${res.status})`);
+        }
+
         if (isScheduled) {
           const scheduledTime = new Date(Date.now() + targetDelay * 60 * 1000);
           const scheduledClock = scheduledTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          alert(`[예약 발송 접수 완료!]\n\n${item.patientName} 환자분께 ${targetDelay}분 후(약 ${scheduledClock}) 알림톡이 자동으로 발송되도록 예약되었습니다.`);
+          alert(`⏱️ [예약 발송 접수 완료!]\n\n${item.patientName} 환자분께 ${targetDelay}분 후(약 ${scheduledClock}) 알림톡이 자동으로 발송되도록 예약되었습니다.`);
           item.status = 'scheduled';
           item.scheduledTimestamp = scheduledTime.getTime();
           item.sentAt = `${scheduledClock} 발송예약`;
         } else {
-          alert(`[즉시 발송 성공!]\n\n${item.patientName} 환자분께 알림톡이 성공적으로 발송되었습니다.`);
+          alert(`🎉 [즉시 발송 성공!]\n\n${item.patientName} 환자분께 알림톡이 성공적으로 발송되었습니다.`);
           item.status = 'sent';
           item.scheduledTimestamp = null;
           item.sentAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
+        // 🌟 수정된 처방약 복용법, 다음 내원일, 안내 메모를 객체에 완벽 동기화
         item.medication = finalMed;
         item.nextDate = finalNextDate;
         item.nextNotice = finalNotice;
 
+        // 🌟 deskQueueData 전체 배열 내의 해당 인덱스 객체를 최신본으로 완전 교체 및 영구 저장
+        deskQueueData[activeQueueIndex] = { ...item };
+        const hospId = getHospitalId();
+        localStorage.setItem(`todak_desk_queue_${hospId}`, JSON.stringify(deskQueueData));
+
         try {
-          const hospId = getHospitalId();
           await fetch('/api/desk-queue', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1178,12 +1250,11 @@
           });
         } catch (syncErr) { }
 
-        const hospId = getHospitalId();
-        localStorage.setItem(`todak_desk_queue_${hospId}`, JSON.stringify(deskQueueData));
         document.getElementById('deskModalOverlay').style.display = 'none';
+        activeQueueIndex = -1;
         renderDeskTable();
       } catch (e) {
-        alert("발송 오류: " + e.message);
+        alert("⚠️ [발송 오류]\n\n" + e.message);
       } finally {
         if (btnInstant) btnInstant.disabled = false;
         if (btnScheduled) btnScheduled.disabled = false;

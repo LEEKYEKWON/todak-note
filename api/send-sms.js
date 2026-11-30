@@ -223,7 +223,8 @@ ${shortenedUrl}
 
     const delayNum = parseInt(delayMinutes, 10);
     if (!isNaN(delayNum) && delayNum > 0) {
-      const scheduledTime = new Date(Date.now() + delayNum * 60 * 1000);
+      // 🌟 솔라피 예약 발송 최소 기준(10분 이상)을 초 단위 오차 없이 안정적으로 충족하도록 30초 안전 버퍼 추가
+      const scheduledTime = new Date(Date.now() + (delayNum * 60 + 30) * 1000);
       scheduledDateStr = formatSolapiDate(scheduledTime);
       requestBody.scheduledDate = scheduledDateStr; // 🌟 솔라피 공식 규격: 최상위 루트에 지정
     }
