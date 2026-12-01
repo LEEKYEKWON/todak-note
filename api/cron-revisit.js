@@ -60,7 +60,7 @@ async function getShortUrl(longUrl) {
       req.setTimeout(2500, () => { req.destroy(); reject(new Error('timeout')); });
     });
     return res;
-  } catch (e) {}
+  } catch (e) { }
 
   try {
     const res = await new Promise((resolve, reject) => {
@@ -76,7 +76,7 @@ async function getShortUrl(longUrl) {
       req.setTimeout(2500, () => { req.destroy(); reject(new Error('timeout')); });
     });
     return res;
-  } catch (e) {}
+  } catch (e) { }
 
   return longUrl;
 }
@@ -240,7 +240,7 @@ module.exports = async (req, res) => {
       let shortUrl = reportUrl;
       try {
         shortUrl = await getShortUrl(reportUrl);
-      } catch (e) {}
+      } catch (e) { }
       const cleanUrl = shortUrl.replace(/^https?:\/\//i, '');
 
       // 🌟 카카오 알림톡 템플릿 변수 (솔라피 승인 규격과 100% 일치 - 7개 항목)
@@ -336,8 +336,11 @@ ${shortUrl}`;
       return;
     }
 
-    // 2. 솔라피 발송 실행
-    const sendResult = await sendSolapiMessage({ messages: messagesToSend });
+    // 2. 솔라피 발송 실행 (allowDuplicates: true 로 동일 보호자 번호 가족/형제 동반 예약도 100% 모두 발송!)
+    const sendResult = await sendSolapiMessage({
+      allowDuplicates: true,
+      messages: messagesToSend
+    });
 
     // 3. 발송 완료 플래그 Supabase DB 갱신
     if (sendResult.ok && !isTest) {
@@ -349,7 +352,7 @@ ${shortUrl}`;
             method: 'PATCH',
             body: JSON.stringify({ raw_data: updatedRaw })
           });
-        } catch (e) {}
+        } catch (e) { }
       }
     }
 
