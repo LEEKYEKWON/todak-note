@@ -8,6 +8,26 @@ const SUPABASE_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
 
 const TodakDB = {
+  // 🌟 전역 얼리버드 설정 조회 및 사용자별 얼리버드 혜택 자격 판별
+  async getEarlyBirdConfig() {
+    try {
+      const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.config) return data.config;
+      }
+    } catch (e) { }
+    return { earlyBirdActive: true, earlyBirdLimit: 50, closedAt: null };
+  },
+
+  resolveIsEarlyBird(joinedAt, config) {
+    if (!config || config.earlyBirdActive !== false) return true;
+    if (config.closedAt && joinedAt) {
+      return new Date(joinedAt) < new Date(config.closedAt);
+    }
+    return false;
+  },
+
   // 1. 회원가입
   async signUp({ email, password, doctorName, hospitalName, phone, plan }) {
     const cleanEmail = email.trim().toLowerCase();
@@ -40,7 +60,10 @@ const TodakDB = {
 
     const data = await res.json();
     const user = Array.isArray(data) ? data[0] : data;
-    return this.normalizeUser(user);
+    const normalized = this.normalizeUser(user);
+    const ebConfig = await this.getEarlyBirdConfig();
+    normalized.isEarlyBird = this.resolveIsEarlyBird(normalized.joinedAt || new Date().toISOString(), ebConfig);
+    return normalized;
   },
 
   // 2. 로그인 (대표원장 마스터 비번 또는 진료실별 전용 접속 PIN 대조)
@@ -83,6 +106,8 @@ const TodakDB = {
 
     const row = list[0];
     const normalized = this.normalizeUser(row);
+    const ebConfig = await this.getEarlyBirdConfig();
+    normalized.isEarlyBird = this.resolveIsEarlyBird(normalized.joinedAt, ebConfig);
     const rooms = normalized.clinicRooms || [];
 
     // 1) 대표원장 마스터 비밀번호 대조
@@ -133,9 +158,14 @@ const TodakDB = {
         const list = await res.json();
         if (Array.isArray(list) && list.length > 0) {
           let fresh = this.normalizeUser(list[0]);
+          const ebConfig = await this.getEarlyBirdConfig();
+          fresh.isEarlyBird = this.resolveIsEarlyBird(fresh.joinedAt, ebConfig);
 
           // 🌟 [자동 전환 엔진] 만약 오늘 날짜가 전환 예정일(pending_date)에 도달했거나 지났다면 자동으로 기본형으로 영구 전환
           fresh = await this.checkAndExecuteAutoTransition(fresh);
+          if (fresh && fresh.isEarlyBird === undefined) {
+            fresh.isEarlyBird = this.resolveIsEarlyBird(fresh.joinedAt, ebConfig);
+          }
 
           // 🌟 세션 상태 완벽 보존 (부원장 로그인 상태 유지 & 마스터 비번 은닉)
           if (localUser.isMaster === false) {

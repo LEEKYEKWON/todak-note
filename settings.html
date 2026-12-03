@@ -930,7 +930,9 @@
           cardBadge.textContent = '카드 미등록';
         }
         if (cardDesc) {
-          cardDesc.innerHTML = '🎁 <strong>현재 7일 무료체험 중입니다.</strong> [선착순 50명 얼리버드 평생 할인가]를 적용받으시려면 미리 결제 카드를 등록해 두세요. (토스페이먼츠 보안 연동)';
+          cardDesc.innerHTML = pricing.isEarlyBird
+            ? '🎁 <strong>현재 7일 무료체험 중입니다.</strong> [선착순 50명 얼리버드 평생 할인가]를 적용받으시려면 미리 결제 카드를 등록해 두세요. (토스페이먼츠 보안 연동)'
+            : '💳 <strong>현재 7일 무료체험 중입니다.</strong> 체험 종료 후 중단 없이 서비스를 계속 이용하시려면 미리 결제 카드를 등록해 두세요. (토스페이먼츠 보안 연동)';
         }
         if (btnPayNow) {
           btnPayNow.style.display = 'none';

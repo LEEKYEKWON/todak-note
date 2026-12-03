@@ -246,6 +246,142 @@
       background: rgba(255, 255, 255, 0.15);
     }
 
+    /* 🌟 얼리버드 50명 현황판 & 정가 전환 스위치 */
+    .earlybird-panel {
+      background: linear-gradient(135deg, rgba(19, 27, 46, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .earlybird-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .earlybird-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .eb-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .eb-status-pill.active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+
+    .eb-status-pill.closed {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .eb-stats-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .eb-stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .eb-stat-item strong {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .eb-progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .eb-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 60%, #fee500 100%);
+      border-radius: 9999px;
+      transition: width 0.5s ease;
+    }
+
+    .eb-toggle-btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .eb-toggle-btn.close-mode {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+
+    .eb-toggle-btn.reopen-mode {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .eb-toggle-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .badge-rate {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .badge-rate.eb {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-rate.reg {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
     /* 솔라피 & 시스템 잔액 카드 */
     .system-status-box {
       display: grid;
@@ -401,6 +537,44 @@
       </div>
     </div>
 
+    <!-- 🌟 선착순 50명 얼리버드 현황판 & 원클릭 정가 전환 스위치 -->
+    <div class="earlybird-panel" id="earlyBirdPanel">
+      <div class="earlybird-top">
+        <div class="earlybird-title-wrap">
+          <h2 style="font-size: 17.5px; font-weight: 900; color: #ffffff;">🎯 선착순 50명 얼리버드 현황판 & 요금 전환</h2>
+          <span id="ebStatusBadge" class="eb-status-pill active">🟢 얼리버드 모집 중</span>
+        </div>
+        <button type="button" id="btnToggleEarlyBird" class="eb-toggle-btn close-mode" onclick="handleToggleEarlyBird()">
+          🔒 얼리버드 마감 → 정가 전환
+        </button>
+      </div>
+
+      <div class="eb-stats-row">
+        <div class="eb-stat-item">
+          <span>총 가입 병원:</span>
+          <strong id="ebSignupCount">-</strong>
+          <span>/ <span id="ebLimitNum">50</span>곳</span>
+        </div>
+        <div class="eb-stat-item">
+          <span>결제 카드 등록 병원:</span>
+          <strong id="ebPaidCount" style="color: #fee500;">-</strong>
+          <span>곳</span>
+        </div>
+        <div class="eb-stat-item" id="ebProgressLabel" style="margin-left: auto; font-size: 13px; color: #38bdf8; font-weight: 700;">
+          진행률 계산 중...
+        </div>
+      </div>
+
+      <div class="eb-progress-track">
+        <div id="ebProgressBar" class="eb-progress-fill"></div>
+      </div>
+
+      <div id="ebDescText" style="font-size: 12.5px; color: #94a3b8; line-height: 1.55;">
+        • 현재 신규 가입 원장님께 <strong style="color: #38bdf8;">얼리버드 평생 할인가 (기본형 89,000원 / 고급형 Pro 139,000원)</strong>가 적용 중입니다.<br>
+        • <strong>[정가 전환]</strong>을 누르면 마감 이전에 가입한 기존 원장님은 평생 얼리버드 특가가 그대로 유지되며, 이후 신규 가입자부터 정가(149,000원 / 199,000원)가 자동 적용됩니다.
+      </div>
+    </div>
+
     <!-- 전체 병원 고객 목록 -->
     <div class="section-card">
       <div class="section-header">
@@ -448,12 +622,12 @@
         </div>
 
         <div class="api-card">
-          <div class="api-card-title">전자결제 (PG) 연동 준비</div>
-          <div class="api-card-val">포트원 + 토스페이먼츠 심사 대기</div>
+          <div class="api-card-title">전자결제 (PG) 실연동 완료</div>
+          <div class="api-card-val" style="color: #4ade80;">포트원 V2 + 토스페이먼츠 실연동 완료 (MID: bill_im_vt3jal)</div>
           <div class="api-card-desc">
             • 지원 결제: 월 정기결제 (빌링키 자동 결제)<br>
-            • 기본형: 89,000원 / 월 (얼리버드)<br>
-            • 고급형 Pro: 139,000원 / 월 (얼리버드)
+            • 얼리버드 특가: 기본형 89,000원 / 고급형 Pro 139,000원<br>
+            • 일반 정가: 기본형 149,000원 / 고급형 Pro 199,000원
           </div>
         </div>
       </div>
@@ -463,11 +637,38 @@
   <script>
     const SUPABASE_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
+    let currentEarlyBirdConfig = { earlyBirdActive: true, earlyBirdLimit: 50, closedAt: null };
+
+    async function fetchEarlyBirdConfig() {
+      try {
+        const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.config) {
+            currentEarlyBirdConfig = data.config;
+          }
+        }
+      } catch (e) {
+        console.warn('얼리버드 설정 조회 실패:', e);
+      }
+      return currentEarlyBirdConfig;
+    }
+
+    function isRowEarlyBird(createdAt, config) {
+      if (!config || config.earlyBirdActive !== false) return true;
+      if (config.closedAt && createdAt) {
+        return new Date(createdAt) < new Date(config.closedAt);
+      }
+      return false;
+    }
 
     // 가입된 병원 목록 및 발송 통계 Supabase 실시간 연동
     async function loadHospitals() {
       let hospitals = [];
       let totalReportsCount = 0;
+
+      // 0. 전역 얼리버드 설정 우선 조회
+      await fetchEarlyBirdConfig();
 
       // 1. Supabase users 테이블에서 실제 가입된 원장님 목록 조회
       try {
@@ -534,7 +735,10 @@
               }
 
               const isPro = (bPlan || 'Pro').toLowerCase() === 'pro';
-              const basePrice = isPro ? 139000 : 89000;
+              const isEarlyBird = isRowEarlyBird(row.created_at, currentEarlyBirdConfig);
+              const basePrice = isEarlyBird
+                ? (isPro ? 139000 : 89000)
+                : (isPro ? 199000 : 149000);
               const slotUnitPrice = isPro ? 99000 : 74000;
               const extraSlotCount = Math.max(0, rooms.length - 1);
               const extraSlotTotal = extraSlotCount * slotUnitPrice;
@@ -549,6 +753,8 @@
                 pendingPlan: pPlan,
                 pendingDate: pDate,
                 joinedAt: row.created_at,
+                isEarlyBird: isEarlyBird,
+                hasBillingKey: Boolean(row.billing_key),
                 rooms: rooms,
                 basePrice: basePrice,
                 extraSlotCount: extraSlotCount,
@@ -562,9 +768,9 @@
         console.warn('Supabase users 조회 오류:', e);
       }
 
-      // 2. Supabase reports 테이블에서 실제 누적 발송 건수 집계
+      // 2. Supabase reports 테이블에서 실제 누적 발송 건수 집계 (시스템 설정 행 제외)
       try {
-        const repRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?select=id`, {
+        const repRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?select=id&id=neq.system_earlybird_config`, {
           headers: {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -584,6 +790,7 @@
 
       renderHospitalTable(hospitals);
       updateSummaryMetrics(hospitals);
+      renderEarlyBirdPanel(hospitals);
 
       // 3. 솔라피 실제 계정 잔액 실시간 조회
       fetchSolapiRealBalance();
@@ -644,6 +851,9 @@
         const isPro = (h.plan || 'Pro').toLowerCase() === 'pro';
         const isPendingStd = isPro && h.pendingPlan === 'Standard';
         const roomListStr = (h.rooms || []).map(r => `${r.roomName}(${r.doctorName})`).join(', ');
+        const rateBadge = h.isEarlyBird
+          ? `<span class="badge-rate eb">얼리버드</span>`
+          : `<span class="badge-rate reg">정가</span>`;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -657,18 +867,18 @@
             </span>
           </td>
           <td>
-            <div style="font-weight: 800; color: #0f172a;">총 ${(h.rooms || []).length}개실</div>
-            <div style="font-size: 11.5px; color: #64748b;" title="${roomListStr}">
-              기본 1개${h.extraSlotCount > 0 ? ` + <strong style="color: #0284c7;">추가 ${h.extraSlotCount}개</strong>` : ''}
+            <div style="font-weight: 800; color: #f1f5f9;">총 ${(h.rooms || []).length}개실</div>
+            <div style="font-size: 11.5px; color: #94a3b8;" title="${roomListStr}">
+              기본 1개${h.extraSlotCount > 0 ? ` + <strong style="color: #38bdf8;">추가 ${h.extraSlotCount}개</strong>` : ''}
             </div>
           </td>
           <td>
-            <strong style="font-size: 14.5px; color: #0f172a;">${h.totalMonthlyPrice.toLocaleString()}원 / 월</strong>
-            <div style="font-size: 11.5px; color: #64748b;">
+            <strong style="font-size: 14.5px; color: #f8fafc;">${h.totalMonthlyPrice.toLocaleString()}원 / 월</strong>${rateBadge}
+            <div style="font-size: 11.5px; color: #94a3b8;">
               (기본 ${(h.basePrice / 10000).toFixed(1)}만${h.extraSlotCount > 0 ? ` + 슬롯 ${(h.extraSlotTotal / 10000).toFixed(1)}만` : ''})
             </div>
           </td>
-          <td><span class="status-active">${isPendingStd ? '전환 예약됨' : '정상 이용중'}</span></td>
+          <td><span class="status-active">${isPendingStd ? '전환 예약됨' : (h.hasBillingKey ? '카드 등록됨' : '무료체험중')}</span></td>
           <td>
             <button class="btn-action" onclick="togglePlan('${h.email}', '${h.plan}')">
               플랜전환
@@ -690,6 +900,115 @@
 
       const revEl = document.getElementById('statMonthlyRevenue');
       if (revEl) revEl.textContent = totalRevenue.toLocaleString();
+    }
+
+    function renderEarlyBirdPanel(hospitals) {
+      const isActive = currentEarlyBirdConfig.earlyBirdActive !== false;
+      const limit = Number(currentEarlyBirdConfig.earlyBirdLimit) || 50;
+      const signupCount = hospitals.length;
+      const paidCount = hospitals.filter(h => h.hasBillingKey).length;
+      const pct = Math.min(100, Math.round((signupCount / limit) * 100));
+
+      const badge = document.getElementById('ebStatusBadge');
+      const btn = document.getElementById('btnToggleEarlyBird');
+      const signupEl = document.getElementById('ebSignupCount');
+      const paidEl = document.getElementById('ebPaidCount');
+      const limitEl = document.getElementById('ebLimitNum');
+      const labelEl = document.getElementById('ebProgressLabel');
+      const barEl = document.getElementById('ebProgressBar');
+      const descEl = document.getElementById('ebDescText');
+      const targetNoticeEl = document.getElementById('statHospitalTargetNotice');
+
+      if (signupEl) signupEl.textContent = signupCount;
+      if (paidEl) paidEl.textContent = paidCount;
+      if (limitEl) limitEl.textContent = limit;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      if (isActive) {
+        const remain = Math.max(0, limit - signupCount);
+        if (badge) {
+          badge.className = 'eb-status-pill active';
+          badge.textContent = '🟢 얼리버드 모집 중';
+        }
+        if (btn) {
+          btn.className = 'eb-toggle-btn close-mode';
+          btn.textContent = '🔒 얼리버드 마감 → 정가 전환';
+        }
+        if (labelEl) {
+          labelEl.textContent = `진행률 ${pct}% (잔여 ${remain}곳)`;
+          labelEl.style.color = '#38bdf8';
+        }
+        if (targetNoticeEl) {
+          targetNoticeEl.textContent = `얼리버드 ${limit}명 목표 (카드 등록 ${paidCount}곳)`;
+        }
+        if (descEl) {
+          descEl.innerHTML = `• 현재 신규 가입 원장님께 <strong style="color: #38bdf8;">얼리버드 평생 할인가 (기본형 89,000원 / 고급형 Pro 139,000원)</strong>가 적용 중입니다.<br>• <strong>[정가 전환]</strong>을 누르면 마감 이전에 가입한 기존 원장님은 평생 얼리버드 특가가 그대로 유지되며, 이후 신규 가입자부터 정가(149,000원 / 199,000원)가 자동 적용됩니다.`;
+        }
+      } else {
+        const closedDateText = currentEarlyBirdConfig.closedAt
+          ? new Date(currentEarlyBirdConfig.closedAt).toLocaleString('ko-KR')
+          : '방금 전';
+        if (badge) {
+          badge.className = 'eb-status-pill closed';
+          badge.textContent = '🔴 얼리버드 마감 (정가 판매 중)';
+        }
+        if (btn) {
+          btn.className = 'eb-toggle-btn reopen-mode';
+          btn.textContent = '🔓 얼리버드 다시 열기';
+        }
+        if (labelEl) {
+          labelEl.textContent = `마감 완료 · 정가 운영 중 (${closedDateText})`;
+          labelEl.style.color = '#f87171';
+        }
+        if (targetNoticeEl) {
+          targetNoticeEl.textContent = `정가 운영 중 (카드 등록 ${paidCount}곳)`;
+        }
+        if (descEl) {
+          descEl.innerHTML = `• <strong style="color: #fca5a5;">현재 홈페이지와 회원가입 페이지가 정가(기본형 149,000원 / 고급형 Pro 199,000원)로 전환된 상태입니다.</strong><br>• 마감 시점(${closedDateText}) 이전에 가입한 기존 원장님 계정은 계속 평생 얼리버드 특가로 자동 결제됩니다.`;
+        }
+      }
+    }
+
+    async function handleToggleEarlyBird() {
+      const currentlyActive = currentEarlyBirdConfig.earlyBirdActive !== false;
+      const nextActive = !currentlyActive;
+
+      const confirmMsg = currentlyActive
+        ? `[얼리버드 마감 → 정가 전환 확인]\n\n• 지금 전환하시면 홈페이지·회원가입 요금표가 즉시 정가(기본형 149,000원 / 고급형 Pro 199,000원)로 바뀝니다.\n• 지금까지 가입하신 기존 원장님들은 약속대로 평생 얼리버드 특가(89,000원 / 139,000원)가 그대로 유지됩니다.\n• 전환 이후 새로 가입하는 병원부터 정가가 적용됩니다.\n\n정말 정가로 전환하시겠습니까?`
+        : `[얼리버드 다시 열기 확인]\n\n• 홈페이지와 회원가입 페이지가 다시 얼리버드 특가(기본형 89,000원 / 고급형 Pro 139,000원)로 전환됩니다.\n\n얼리버드를 다시 여시겠습니까?`;
+
+      if (!confirm(confirmMsg)) return;
+
+      const btn = document.getElementById('btnToggleEarlyBird');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 설정 반영 중...';
+      }
+
+      try {
+        const res = await fetch('/api/earlybird-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            masterKey: MASTER_SECRET_KEY,
+            earlyBirdActive: nextActive,
+            earlyBirdLimit: 50
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || '설정 저장 실패');
+        }
+        currentEarlyBirdConfig = data.config;
+        await loadHospitals();
+        alert(nextActive
+          ? '🔓 얼리버드 모집이 다시 열렸습니다! 홈페이지와 가입 페이지에 얼리버드 특가가 적용됩니다.'
+          : '🔒 얼리버드 마감 및 정가 전환이 완료되었습니다! 신규 가입자부터 정가가 적용됩니다.');
+      } catch (err) {
+        alert('설정 변경 오류: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function togglePlan(email, currentPlan) {

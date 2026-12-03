@@ -1150,7 +1150,7 @@
       <a href="#features">주요 기능</a>
       <a href="#process">3단계 프로세스</a>
       <a href="#mockup-section">실제 서비스 화면</a>
-      <a href="#pricing">얼리버드 요금제</a>
+      <a href="#pricing" id="navPricingLink">얼리버드 요금제</a>
       <a href="login.html" style="color: #cbd5e1; text-decoration: none; font-weight: 700;">🔑 로그인</a>
       <a href="signup.html" class="btn-cta-nav"
         style="text-decoration: none; color: #111827 !important; font-weight: 900;">7일 무료 체험</a>
@@ -1159,7 +1159,7 @@
 
   <!-- 히어로 섹션 -->
   <section class="hero-section">
-    <div class="early-bird-tag">
+    <div class="early-bird-tag" id="heroEarlyBirdTag">
       ✨ 선착순 50명 한정 · 얼리버드 평생 할인가 혜택 제공
     </div>
     <h1 class="hero-headline">
@@ -1407,7 +1407,7 @@
   <section class="pricing-section" id="pricing">
     <div class="section-eyebrow" style="text-align: center;">PRICING PLAN</div>
     <h2 class="section-heading" style="margin-bottom: 12px;">합리적인 비용으로 병원 가치를 극대화하세요</h2>
-    <p
+    <p id="pricingNoticeText"
       style="text-align: center; color: #38bdf8; font-size: 19px; font-weight: 800; margin-bottom: 48px; letter-spacing: -0.5px; text-shadow: 0 0 16px rgba(56, 189, 248, 0.4);">
       🚨 얼리버드 50명 마감 시 정가로 인상되오니, 특가 표기 중 빠른 신청 바랍니다.
     </p>
@@ -1418,10 +1418,10 @@
         <h3 class="pricing-plan-title">기본형 (Standard)</h3>
         <p class="pricing-plan-desc">꼭 필요한 핵심 기능으로 환자 재방문율을 높이는 실속 플랜</p>
         <div class="pricing-price-box">
-          <span class="origin-price">정가 월 149,000원</span>
+          <span class="origin-price" id="stdOriginPrice">정가 월 149,000원</span>
           <div class="discount-price-row">
-            <span class="price-num">89,000</span>
-            <span class="price-period">원 / 월 (선착순 50명 한정)</span>
+            <span class="price-num" id="stdPriceNum">89,000</span>
+            <span class="price-period" id="stdPricePeriod">원 / 월 (선착순 50명 한정)</span>
           </div>
         </div>
         <ul class="feature-list">
@@ -1430,7 +1430,7 @@
           <li>가족에게 리포트 공유 가능 (바이럴 홍보)</li>
           <li>네이버 영수증 리뷰 원클릭 연동</li>
         </ul>
-        <a href="signup.html?plan=standard" class="btn-cta-nav"
+        <a href="signup.html?plan=standard" id="stdCtaBtn" class="btn-cta-nav"
           style="width: 100%; text-align: center; text-decoration: none; padding: 13px; color: #111827 !important; font-weight: 800; display: block; border-radius: 10px;">
           기본형 얼리버드 선택하기
         </a>
@@ -1442,10 +1442,10 @@
         <h3 class="pricing-plan-title">고급형 (Pro)</h3>
         <p class="pricing-plan-desc">우리 병원 전용 CI 로고와 경영 데이터까지 챙기는 프리미엄 플랜</p>
         <div class="pricing-price-box">
-          <span class="origin-price">정가 월 199,000원</span>
+          <span class="origin-price" id="proOriginPrice">정가 월 199,000원</span>
           <div class="discount-price-row">
-            <span class="price-num">139,000</span>
-            <span class="price-period">원 / 월 (선착순 50명 한정)</span>
+            <span class="price-num" id="proPriceNum">139,000</span>
+            <span class="price-period" id="proPricePeriod">원 / 월 (선착순 50명 한정)</span>
           </div>
         </div>
         <ul class="feature-list">
@@ -1454,7 +1454,7 @@
           <li><strong>재방문일 카카오톡 자동 안내 (노쇼 방지)</strong></li>
           <li><strong>환자 수신 리포트 내 우리 병원 전용 로고 탑재</strong></li>
         </ul>
-        <a href="signup.html?plan=pro" class="btn-cta-nav"
+        <a href="signup.html?plan=pro" id="proCtaBtn" class="btn-cta-nav"
           style="width: 100%; text-align: center; text-decoration: none; padding: 13px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: white !important; font-weight: 800; display: block; border-radius: 10px;">
           고급형 Pro 얼리버드 선택하기
         </a>
@@ -1645,6 +1645,40 @@
         });
       });
     }
+
+    // 🌟 마스터 설정 연동: 얼리버드 마감 시 정가 요금제로 자동 전환
+    (async function syncLandingPricingMode() {
+      try {
+        const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && data.config && data.config.earlyBirdActive === false) {
+          const navLink = document.getElementById('navPricingLink');
+          const heroTag = document.getElementById('heroEarlyBirdTag');
+          const notice = document.getElementById('pricingNoticeText');
+          const stdOrig = document.getElementById('stdOriginPrice');
+          const stdNum = document.getElementById('stdPriceNum');
+          const stdPeriod = document.getElementById('stdPricePeriod');
+          const stdBtn = document.getElementById('stdCtaBtn');
+          const proOrig = document.getElementById('proOriginPrice');
+          const proNum = document.getElementById('proPriceNum');
+          const proPeriod = document.getElementById('proPricePeriod');
+          const proBtn = document.getElementById('proCtaBtn');
+
+          if (navLink) navLink.textContent = '요금제 안내';
+          if (heroTag) heroTag.textContent = '✨ 병·의원 전용 AI 진료 리포트 & 환자 케어 솔루션';
+          if (notice) notice.textContent = '📢 선착순 50명 얼리버드 프로모션 성원 마감 · 정가 요금제 안내';
+          if (stdOrig) stdOrig.style.display = 'none';
+          if (stdNum) stdNum.textContent = '149,000';
+          if (stdPeriod) stdPeriod.textContent = '원 / 월';
+          if (stdBtn) stdBtn.textContent = '기본형 선택하기';
+          if (proOrig) proOrig.style.display = 'none';
+          if (proNum) proNum.textContent = '199,000';
+          if (proPeriod) proPeriod.textContent = '원 / 월';
+          if (proBtn) proBtn.textContent = '고급형 Pro 선택하기';
+        }
+      } catch (e) { }
+    })();
   </script>
 </body>
 
