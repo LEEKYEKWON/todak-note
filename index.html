@@ -1649,7 +1649,7 @@
     // 🌟 마스터 설정 연동: 얼리버드 마감 시 정가 요금제로 자동 전환
     (async function syncLandingPricingMode() {
       try {
-        const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/auth?action=earlybird_config&_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data.success && data.config && data.config.earlyBirdActive === false) {

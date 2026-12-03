@@ -11,7 +11,7 @@ const TodakDB = {
   // 🌟 전역 얼리버드 설정 조회 및 사용자별 얼리버드 혜택 자격 판별
   async getEarlyBirdConfig() {
     try {
-      const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/auth?action=earlybird_config&_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.config) return data.config;

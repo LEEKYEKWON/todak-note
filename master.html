@@ -641,7 +641,7 @@
 
     async function fetchEarlyBirdConfig() {
       try {
-        const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/auth?action=earlybird_config&_t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.config) {
@@ -986,7 +986,7 @@
       }
 
       try {
-        const res = await fetch('/api/earlybird-config', {
+        const res = await fetch('/api/auth?action=earlybird_config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
