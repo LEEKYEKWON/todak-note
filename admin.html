@@ -609,6 +609,8 @@
           if (fresh) {
             currentUser = fresh;
             updateHeaderBadge();
+            const ebConfig = await TodakDB.getEarlyBirdConfig();
+            TodakDB.enforceTrialLock(fresh, ebConfig);
           }
         } catch (e) { }
       }

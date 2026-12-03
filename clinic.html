@@ -1086,6 +1086,9 @@
       <img src="open_book_heart_clean_1794109984125.jpg" alt="토닥토닥노트 로고" class="logo-img">
       <h1 class="logo-title">토닥토닥노트 진료실 프로그램</h1>
       <div id="headerHospBadgeArea" style="display: flex; align-items: center; gap: 8px; margin-left: 8px;"></div>
+      <a id="trialEarlyBirdBanner" href="settings.html"
+        style="display: none; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; background: linear-gradient(135deg, #fef08a 0%, #fde047 100%); color: #111827; font-size: 12px; font-weight: 900; text-decoration: none; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.35); white-space: nowrap; cursor: pointer;"
+        title="클릭하여 결제 카드를 등록하고 얼리버드 평생 특가를 확정하세요"></a>
     </div>
 
     <!-- 우측 내비게이션 및 컬러 칩 -->
@@ -1492,12 +1495,32 @@
             updateKakaoDelayButtonLabels();
             // 진료실 방이 2개 이상일 때 미선택 상태라면 선택 팝업 호출
             checkRoomSelectionOnLoad(freshUser);
+            // 🎁 무료체험 D-day & 얼리버드 잔여 자리 안내 뱃지 + 만료 시 자동 잠금
+            const ebConfig = await TodakDB.getEarlyBirdConfig();
+            renderTrialEarlyBirdBanner(freshUser, ebConfig);
+            TodakDB.enforceTrialLock(freshUser, ebConfig);
           }
         } catch (e) {
           console.warn('DB 프로필 갱신 실패:', e);
         }
       }
     });
+
+    function renderTrialEarlyBirdBanner(user, ebConfig) {
+      const banner = document.getElementById('trialEarlyBirdBanner');
+      if (!banner || !window.TodakDB) return;
+      const status = TodakDB.getTrialStatus(user);
+      if (!status.isTrial) {
+        banner.style.display = 'none';
+        return;
+      }
+      const isEbOpen = !ebConfig || ebConfig.earlyBirdActive !== false;
+      const remain = ebConfig && typeof ebConfig.remainingSlots === 'number' ? ebConfig.remainingSlots : 50;
+      banner.textContent = isEbOpen && remain > 0
+        ? `🎁 무료체험 D-${status.daysLeft} · 얼리버드 잔여 ${remain}자리`
+        : `🎁 무료체험 D-${status.daysLeft} · 구독 등록하기`;
+      banner.style.display = 'inline-flex';
+    }
 
     // 🏥 현재 선택된 진료실 방 획득 (로컬 스토리지 기반 PC 세션)
     function getCurrentSelectedRoom(user) {

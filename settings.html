@@ -910,6 +910,7 @@
       const cardBadge = document.getElementById('billingCardBadge');
       const cardDesc = document.getElementById('billingCardDesc');
       const btnPayNow = document.getElementById('btnTestPayNow');
+      const btnRegister = document.getElementById('btnRegisterCard');
 
       if (currentUser.billingKey) {
         if (cardBadge) {
@@ -922,6 +923,9 @@
         }
         if (btnPayNow) {
           btnPayNow.style.display = 'inline-block';
+        }
+        if (btnRegister) {
+          btnRegister.textContent = '💳 결제 카드 변경';
         }
       } else {
         if (cardBadge) {
@@ -936,6 +940,9 @@
         }
         if (btnPayNow) {
           btnPayNow.style.display = 'none';
+        }
+        if (btnRegister) {
+          btnRegister.textContent = '💳 결제 카드 등록 & 구독 시작';
         }
       }
 
@@ -1170,7 +1177,8 @@
           if (window.TodakDB && currentUser && currentUser.email) {
             currentUser = await TodakDB.updateProfile({
               email: currentUser.email,
-              plan: 'Standard'
+              plan: 'Standard',
+              billingKey: null
             });
           }
 
@@ -1217,16 +1225,57 @@
         }
 
         const billingKey = response.billingKey;
-        // 성공 시 로컬 및 유저 정보에 빌링키 저장
+        const isFirstSubscription = !currentUser.billingKey;
+        const pricing = getPlanPricing();
+        const firstPayAmount = pricing.totalMonthlyPrice;
+        const planTitle = pricing.isPro ? '고급형(Pro) 월 구독료' : '기본형(Standard) 월 구독료';
+
+        // 🌟 신규 구독 시작인 경우 첫 달 구독료 즉시 자동 승인 결제
+        if (isFirstSubscription) {
+          showToast(`⚡ 첫 달 구독료(${firstPayAmount.toLocaleString()}원) 자동 승인을 진행합니다...`);
+          const payRes = await fetch('/api/billing-pay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              billingKey: billingKey,
+              orderName: `토닥토닥노트 ${planTitle}`,
+              amount: firstPayAmount,
+              customerEmail: currentUser.email,
+              customerName: currentUser.doctorName,
+              customerPhone: currentUser.phone
+            })
+          });
+          const payData = await payRes.json().catch(() => ({}));
+          if (!payRes.ok || payData.error) {
+            alert(`[첫 구독료 결제 승인 실패]\n${payData.error || '카드 한도 또는 승인을 확인해 주세요.'}\n\n결제가 완료되지 않아 구독 등록이 보류되었습니다.`);
+            return;
+          }
+        }
+
+        // 🌟 Supabase DB (users.billing_key) 및 로컬 스토리지에 영구 저장
         currentUser.billingKey = billingKey;
         currentUser.billingRegisteredAt = new Date().toISOString();
+        if (window.TodakDB && currentUser && currentUser.email) {
+          try {
+            currentUser = await TodakDB.updateProfile({
+              email: currentUser.email,
+              billingKey: billingKey
+            });
+          } catch (dbErr) {
+            console.warn('빌링키 DB 저장 예외:', dbErr);
+          }
+        }
         localStorage.setItem('todak_current_user', JSON.stringify(currentUser));
         if (currentUser.email) {
           localStorage.setItem('todak_user_' + currentUser.email, JSON.stringify(currentUser));
         }
 
         renderPlanInfo();
-        alert(`🎉 [카드 등록 성공!]\n\n토스페이먼츠 정기결제 카드가 안전하게 등록되었습니다!\n(발급 빌링키: ${billingKey.substring(0, 15)}...)\n\n이제 매월 정기결제가 자동으로 진행됩니다.`);
+        if (isFirstSubscription) {
+          alert(`🎉 [정기구독 시작 및 첫 결제 완료!]\n\n• 등록 카드 빌링키: ${billingKey.substring(0, 15)}...\n• 첫 달 결제 금액: ${firstPayAmount.toLocaleString()}원\n\n정기구독이 정상 시작되었으며 모든 기능이 즉시 활성화되었습니다!`);
+        } else {
+          alert(`🎉 [결제 카드 변경 완료!]\n\n새로운 정기결제 카드가 안전하게 등록되었습니다.\n(발급 빌링키: ${billingKey.substring(0, 15)}...)`);
+        }
 
       } catch (err) {
         console.error("빌링키 발급 예외:", err);

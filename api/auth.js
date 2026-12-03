@@ -2,6 +2,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fabzvobawvtsdprixmyf.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
 const MASTER_SECRET_KEY = process.env.MASTER_SECRET_KEY || 'gsx13009@#';
+const TEST_ACCOUNT_EMAILS = ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'];
 const EARLYBIRD_CONFIG_ID = 'system_earlybird_config';
 const DEFAULT_EARLYBIRD_CONFIG = {
   earlyBirdActive: true,
@@ -52,15 +53,35 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
     if (req.method === 'GET') {
+      let config = { ...DEFAULT_EARLYBIRD_CONFIG };
       try {
         const sbRes = await supabaseQuery(`reports?id=eq.${EARLYBIRD_CONFIG_ID}&select=raw_data`);
         if (sbRes.ok && Array.isArray(sbRes.data) && sbRes.data.length > 0 && sbRes.data[0].raw_data) {
-          const config = { ...DEFAULT_EARLYBIRD_CONFIG, ...sbRes.data[0].raw_data };
-          res.status(200).json({ success: true, config });
-          return;
+          config = { ...DEFAULT_EARLYBIRD_CONFIG, ...sbRes.data[0].raw_data };
         }
       } catch (e) { }
-      res.status(200).json({ success: true, config: { ...DEFAULT_EARLYBIRD_CONFIG } });
+
+      let paidCount = 0;
+      try {
+        const usersRes = await supabaseQuery('users?select=email,billing_key');
+        if (usersRes.ok && Array.isArray(usersRes.data)) {
+          paidCount = usersRes.data.filter(u =>
+            u.billing_key &&
+            !TEST_ACCOUNT_EMAILS.includes((u.email || '').trim().toLowerCase())
+          ).length;
+        }
+      } catch (e) { }
+
+      const limit = Number(config.earlyBirdLimit) || 50;
+      const remainingSlots = Math.max(0, limit - paidCount);
+      res.status(200).json({
+        success: true,
+        config: {
+          ...config,
+          paidCount,
+          remainingSlots
+        }
+      });
       return;
     }
 

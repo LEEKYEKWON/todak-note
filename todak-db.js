@@ -1,6 +1,6 @@
 // 레거시 전역 오염 키 자동 정리
 if (typeof localStorage !== 'undefined' && localStorage.getItem('todak_kakao_delay')) {
-  try { localStorage.removeItem('todak_kakao_delay'); } catch(e) {}
+  try { localStorage.removeItem('todak_kakao_delay'); } catch (e) { }
 }
 
 // 토닥토닥노트 데이터 계층 통일 모듈 (Supabase Direct SDK)
@@ -8,6 +8,8 @@ const SUPABASE_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
 
 const TodakDB = {
+  TEST_ACCOUNT_EMAILS: ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'],
+
   // 🌟 전역 얼리버드 설정 조회 및 사용자별 얼리버드 혜택 자격 판별
   async getEarlyBirdConfig() {
     try {
@@ -17,7 +19,80 @@ const TodakDB = {
         if (data.success && data.config) return data.config;
       }
     } catch (e) { }
-    return { earlyBirdActive: true, earlyBirdLimit: 50, closedAt: null };
+    return { earlyBirdActive: true, earlyBirdLimit: 50, paidCount: 0, remainingSlots: 50, closedAt: null };
+  },
+
+  // ⏳ 7일 무료체험 상태 및 만료 여부 계산 (테스트 계정 3곳 및 카드 등록 병원은 제외)
+  getTrialStatus(user) {
+    if (!user) return { exempt: true, isExpired: false, isTrial: false, daysLeft: 0 };
+    const cleanEmail = (user.email || '').trim().toLowerCase();
+    if (this.TEST_ACCOUNT_EMAILS.includes(cleanEmail) || Boolean(user.billingKey)) {
+      return { exempt: true, isExpired: false, isTrial: false, daysLeft: 0 };
+    }
+    if (!user.joinedAt) {
+      return { exempt: false, isExpired: false, isTrial: true, daysLeft: 7 };
+    }
+    const joinedMs = new Date(user.joinedAt).getTime();
+    if (isNaN(joinedMs)) {
+      return { exempt: false, isExpired: false, isTrial: true, daysLeft: 7 };
+    }
+    const trialMs = 7 * 24 * 60 * 60 * 1000;
+    const remainingMs = (joinedMs + trialMs) - Date.now();
+    if (remainingMs <= 0) {
+      return { exempt: false, isExpired: true, isTrial: false, daysLeft: 0 };
+    }
+    const daysLeft = Math.max(1, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+    return { exempt: false, isExpired: false, isTrial: true, daysLeft };
+  },
+
+  // 🔒 7일 무료체험 만료 시 서비스 잠금 모달 오버레이 강제 표시
+  enforceTrialLock(user, ebConfig) {
+    if (typeof document === 'undefined' || !user) return;
+    const currentPath = (window.location && window.location.pathname || '').toLowerCase();
+    if (currentPath.includes('settings.html') || currentPath.includes('login.html') || currentPath.includes('signup.html')) {
+      return;
+    }
+
+    const existing = document.getElementById('todakTrialExpiredOverlay');
+    const status = this.getTrialStatus(user);
+    if (!status.isExpired) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (existing) return;
+
+    const isEarlyBirdOpen = !ebConfig || ebConfig.earlyBirdActive !== false;
+    const remainSlots = ebConfig && typeof ebConfig.remainingSlots === 'number' ? ebConfig.remainingSlots : 50;
+    const ebNoticeHtml = isEarlyBirdOpen && remainSlots > 0
+      ? `<div style="background: rgba(254, 229, 0, 0.14); border: 1.5px solid rgba(250, 204, 21, 0.45); color: #fef08a; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 22px;">🔥 선착순 50명 얼리버드 평생 특가 · 잔여 ${remainSlots}자리 남음</div>`
+      : '';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'todakTrialExpiredOverlay';
+    overlay.style.cssText = 'position: fixed; inset: 0; z-index: 999999; background: rgba(7, 10, 19, 0.92); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px;';
+    overlay.innerHTML = `
+      <div style="background: #111827; border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 22px; max-width: 440px; width: 100%; padding: 36px 30px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.75); color: #f8fafc; font-family: 'Pretendard', sans-serif;">
+        <div style="width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 18px; background: rgba(245, 158, 11, 0.18); border: 1.5px solid rgba(245, 158, 11, 0.45); display: flex; align-items: center; justify-content: center; font-size: 28px;">⏰</div>
+        <h2 style="font-size: 21px; font-weight: 900; margin-bottom: 10px; color: #ffffff;">7일 무료체험 기간이 종료되었습니다</h2>
+        <p style="font-size: 14px; color: #cbd5e1; line-height: 1.65; margin-bottom: 20px;">
+          원장님 병원의 모든 진료 기록과 설정은 안전하게 보관되어 있습니다.<br>
+          계속해서 AI 요약 및 알림톡 서비스를 이용하시려면 정기결제 카드를 등록해 주세요.
+        </p>
+        ${ebNoticeHtml}
+        <button type="button" onclick="window.location.href='settings.html'"
+          style="width: 100%; padding: 15px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; font-size: 15.5px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);">
+          💳 결제 카드 등록하고 바로 재개하기
+        </button>
+        <div style="margin-top: 16px;">
+          <a href="#" onclick="localStorage.removeItem('todak_current_user'); window.location.href='login.html'; return false;"
+            style="font-size: 12.5px; color: #94a3b8; text-decoration: underline;">
+            다른 계정으로 로그인 / 로그아웃
+          </a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
   },
 
   resolveIsEarlyBird(joinedAt, config) {
@@ -233,8 +308,8 @@ const TodakDB = {
     return user;
   },
 
-  // 4. 프로필 정보 영구 수정 (정식 DB 컬럼: plan, pending_plan, pending_date, clinic_rooms 정석 연동)
-  async updateProfile({ email, hospitalName, doctorName, phone, naverReviewUrl, logoUrl, plan, pendingPlan, pendingDate, clinicRooms }) {
+  // 4. 프로필 정보 영구 수정 (정식 DB 컬럼: plan, pending_plan, pending_date, clinic_rooms, billing_key 정석 연동)
+  async updateProfile({ email, hospitalName, doctorName, phone, naverReviewUrl, logoUrl, plan, pendingPlan, pendingDate, clinicRooms, billingKey }) {
     if (!email) {
       const userStr = localStorage.getItem('todak_current_user');
       if (userStr) {
@@ -256,6 +331,7 @@ const TodakDB = {
     if (pendingPlan !== undefined) updateBody.pending_plan = pendingPlan;
     if (pendingDate !== undefined) updateBody.pending_date = pendingDate;
     if (clinicRooms !== undefined) updateBody.clinic_rooms = clinicRooms;
+    if (billingKey !== undefined) updateBody.billing_key = billingKey;
 
     const res = await fetch(`${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}`, {
       method: 'PATCH',
@@ -292,7 +368,7 @@ const TodakDB = {
           normalized.selectedRoom = existing.selectedRoom;
           delete normalized.password;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     localStorage.setItem('todak_current_user', JSON.stringify(normalized));

@@ -1269,7 +1269,13 @@
       let user = { hospitalName: '길동이의원', doctorName: '홍길동' };
       if (window.TodakDB) {
         const fresh = await TodakDB.getCurrentUserProfile();
-        if (fresh) user = fresh;
+        if (fresh) {
+          user = fresh;
+          try {
+            const ebConfig = await TodakDB.getEarlyBirdConfig();
+            TodakDB.enforceTrialLock(fresh, ebConfig);
+          } catch (e) { }
+        }
       } else {
         const userStr = localStorage.getItem('todak_current_user');
         if (userStr) {

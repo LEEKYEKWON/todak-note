@@ -7,7 +7,8 @@
   <title>토닥토닥노트 - 마스터 최고관리자</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -420,6 +421,7 @@
       .metric-grid {
         grid-template-columns: repeat(2, 1fr);
       }
+
       .system-status-box {
         grid-template-columns: 1fr;
       }
@@ -451,9 +453,12 @@
   </header>
 
   <!-- 🔒 마스터 관리자 전용 보안 잠금 모달 오버레이 -->
-  <div id="masterAuthOverlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #070a13; z-index: 99999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px);">
-    <div style="background: #111827; border: 1.5px solid rgba(255, 255, 255, 0.12); border-radius: 20px; padding: 40px 36px; max-width: 420px; width: 90%; box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8); text-align: center;">
-      <div style="width: 58px; height: 58px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2)); border: 1.5px solid rgba(245, 158, 11, 0.4); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 20px;">
+  <div id="masterAuthOverlay"
+    style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #070a13; z-index: 99999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px);">
+    <div
+      style="background: #111827; border: 1.5px solid rgba(255, 255, 255, 0.12); border-radius: 20px; padding: 40px 36px; max-width: 420px; width: 90%; box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8); text-align: center;">
+      <div
+        style="width: 58px; height: 58px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2)); border: 1.5px solid rgba(245, 158, 11, 0.4); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 20px;">
         🔐
       </div>
       <h2 style="font-size: 20px; font-weight: 900; color: #ffffff; margin-bottom: 8px;">마스터 최고관리자 인증</h2>
@@ -463,11 +468,13 @@
 
       <form id="masterAuthForm" onsubmit="handleMasterLogin(event)">
         <div style="margin-bottom: 16px;">
-          <input type="password" id="masterPasswordInput" placeholder="마스터 비밀번호 입력" autocomplete="current-password" autofocus
+          <input type="password" id="masterPasswordInput" placeholder="마스터 비밀번호 입력" autocomplete="current-password"
+            autofocus
             style="width: 100%; padding: 13px 16px; background: #1f2937; border: 1.5px solid #374151; border-radius: 12px; color: #ffffff; font-size: 15px; outline: none; transition: border-color 0.2s;"
             onfocus="this.style.borderColor='#38bdf8'" onblur="this.style.borderColor='#374151'">
         </div>
-        <div id="masterAuthError" style="display: none; color: #f87171; font-size: 13px; font-weight: 600; margin-bottom: 14px;">
+        <div id="masterAuthError"
+          style="display: none; color: #f87171; font-size: 13px; font-weight: 600; margin-bottom: 14px;">
           ❌ 비밀번호가 올바르지 않습니다.
         </div>
         <button type="submit"
@@ -544,7 +551,8 @@
           <h2 style="font-size: 17.5px; font-weight: 900; color: #ffffff;">🎯 선착순 50명 얼리버드 현황판 & 요금 전환</h2>
           <span id="ebStatusBadge" class="eb-status-pill active">🟢 얼리버드 모집 중</span>
         </div>
-        <button type="button" id="btnToggleEarlyBird" class="eb-toggle-btn close-mode" onclick="handleToggleEarlyBird()">
+        <button type="button" id="btnToggleEarlyBird" class="eb-toggle-btn close-mode"
+          onclick="handleToggleEarlyBird()">
           🔒 얼리버드 마감 → 정가 전환
         </button>
       </div>
@@ -560,7 +568,8 @@
           <strong id="ebPaidCount" style="color: #fee500;">-</strong>
           <span>곳</span>
         </div>
-        <div class="eb-stat-item" id="ebProgressLabel" style="margin-left: auto; font-size: 13px; color: #38bdf8; font-weight: 700;">
+        <div class="eb-stat-item" id="ebProgressLabel"
+          style="margin-left: auto; font-size: 13px; color: #38bdf8; font-weight: 700;">
           진행률 계산 중...
         </div>
       </div>
@@ -570,8 +579,10 @@
       </div>
 
       <div id="ebDescText" style="font-size: 12.5px; color: #94a3b8; line-height: 1.55;">
-        • 현재 신규 가입 원장님께 <strong style="color: #38bdf8;">얼리버드 평생 할인가 (기본형 89,000원 / 고급형 Pro 139,000원)</strong>가 적용 중입니다.<br>
-        • <strong>[정가 전환]</strong>을 누르면 마감 이전에 가입한 기존 원장님은 평생 얼리버드 특가가 그대로 유지되며, 이후 신규 가입자부터 정가(149,000원 / 199,000원)가 자동 적용됩니다.
+        • 현재 신규 가입 원장님께 <strong style="color: #38bdf8;">얼리버드 평생 할인가 (기본형 89,000원 / 고급형 Pro 139,000원)</strong>가 적용
+        중입니다.<br>
+        • <strong>[정가 전환]</strong>을 누르면 마감 이전에 가입한 기존 원장님은 평생 얼리버드 특가가 그대로 유지되며, 이후 신규 가입자부터 정가(149,000원 / 199,000원)가 자동
+        적용됩니다.
       </div>
     </div>
 
@@ -688,7 +699,7 @@
             try {
               const uStr = localStorage.getItem('todak_current_user');
               if (uStr) localUser = JSON.parse(uStr);
-            } catch (e) {}
+            } catch (e) { }
 
             hospitals = list.map(row => {
               // Supabase 정식 컬럼(pending_plan, pending_date) 직접 매핑
@@ -1111,4 +1122,3 @@
 </body>
 
 </html>
-
