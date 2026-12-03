@@ -3,7 +3,7 @@ const https = require('https');
 
 const PORTONE_API_SECRET = process.env.PORTONE_API_SECRET || 'I0pSzITbHmNNqFfa0hu9IpXwsHHkpV192iOz6JY2nN8Hu5UcSFYN3h2zVWq9kRNpaHF7PQPy8b5utJWT';
 const PORTONE_STORE_ID = process.env.PORTONE_STORE_ID || 'store-ed701368-813e-452d-9b65-a9ae72006521';
-const PORTONE_CHANNEL_KEY = process.env.PORTONE_CHANNEL_KEY || 'channel-key-d7e78062-c4a7-493a-9ef2-3c464a23b916';
+const PORTONE_CHANNEL_KEY = process.env.PORTONE_CHANNEL_KEY || 'channel-key-5f566e0e-65bb-46d3-8427-c41cfc020c1c';
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
