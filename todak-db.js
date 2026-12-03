@@ -430,3 +430,7 @@ const TodakDB = {
   }
 };
 
+if (typeof window !== 'undefined') {
+  window.TodakDB = TodakDB;
+}
+

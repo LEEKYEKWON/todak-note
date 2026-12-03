@@ -637,6 +637,7 @@
   <script>
     const SUPABASE_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
+    const TEST_ACCOUNT_EMAILS = ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'];
     let currentEarlyBirdConfig = { earlyBirdActive: true, earlyBirdLimit: 50, closedAt: null };
 
     async function fetchEarlyBirdConfig() {
@@ -754,6 +755,7 @@
                 pendingDate: pDate,
                 joinedAt: row.created_at,
                 isEarlyBird: isEarlyBird,
+                isTestAccount: TEST_ACCOUNT_EMAILS.includes((row.email || '').trim().toLowerCase()),
                 hasBillingKey: Boolean(row.billing_key),
                 rooms: rooms,
                 basePrice: basePrice,
@@ -854,10 +856,13 @@
         const rateBadge = h.isEarlyBird
           ? `<span class="badge-rate eb">얼리버드</span>`
           : `<span class="badge-rate reg">정가</span>`;
+        const testBadge = h.isTestAccount
+          ? `<span style="display:inline-block; margin-left:6px; padding:2px 6px; border-radius:4px; font-size:10.5px; font-weight:800; background:rgba(148,163,184,0.18); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">테스트</span>`
+          : '';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${h.hospitalName || '병원명 미입력'}</strong></td>
+          <td><strong>${h.hospitalName || '병원명 미입력'}</strong>${testBadge}</td>
           <td>${h.doctorName || '원장님'}</td>
           <td style="color: #94a3b8; font-size: 13px;">${h.email || '-'}</td>
           <td>${h.phone || '-'}</td>
@@ -890,11 +895,12 @@
     }
 
     function updateSummaryMetrics(hospitals) {
+      const realHospitals = hospitals.filter(h => !h.isTestAccount);
       const countEl = document.getElementById('statHospitalCount');
-      if (countEl) countEl.textContent = hospitals.length;
+      if (countEl) countEl.textContent = realHospitals.length;
 
       let totalRevenue = 0;
-      hospitals.forEach(h => {
+      realHospitals.forEach(h => {
         totalRevenue += (h.totalMonthlyPrice || (h.plan === 'Pro' ? 139000 : 89000));
       });
 
@@ -903,10 +909,13 @@
     }
 
     function renderEarlyBirdPanel(hospitals) {
+      const realHospitals = hospitals.filter(h => !h.isTestAccount);
+      const testCount = hospitals.length - realHospitals.length;
+      const testSuffix = testCount > 0 ? ` · 테스트 ${testCount}곳 제외` : '';
       const isActive = currentEarlyBirdConfig.earlyBirdActive !== false;
       const limit = Number(currentEarlyBirdConfig.earlyBirdLimit) || 50;
-      const signupCount = hospitals.length;
-      const paidCount = hospitals.filter(h => h.hasBillingKey).length;
+      const signupCount = realHospitals.length;
+      const paidCount = realHospitals.filter(h => h.hasBillingKey).length;
       const pct = Math.min(100, Math.round((signupCount / limit) * 100));
 
       const badge = document.getElementById('ebStatusBadge');
@@ -935,11 +944,11 @@
           btn.textContent = '🔒 얼리버드 마감 → 정가 전환';
         }
         if (labelEl) {
-          labelEl.textContent = `진행률 ${pct}% (잔여 ${remain}곳)`;
+          labelEl.textContent = `진행률 ${pct}% (잔여 ${remain}곳${testSuffix})`;
           labelEl.style.color = '#38bdf8';
         }
         if (targetNoticeEl) {
-          targetNoticeEl.textContent = `얼리버드 ${limit}명 목표 (카드 등록 ${paidCount}곳)`;
+          targetNoticeEl.textContent = `얼리버드 ${limit}명 목표 (카드 등록 ${paidCount}곳${testSuffix})`;
         }
         if (descEl) {
           descEl.innerHTML = `• 현재 신규 가입 원장님께 <strong style="color: #38bdf8;">얼리버드 평생 할인가 (기본형 89,000원 / 고급형 Pro 139,000원)</strong>가 적용 중입니다.<br>• <strong>[정가 전환]</strong>을 누르면 마감 이전에 가입한 기존 원장님은 평생 얼리버드 특가가 그대로 유지되며, 이후 신규 가입자부터 정가(149,000원 / 199,000원)가 자동 적용됩니다.`;
