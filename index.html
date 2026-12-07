@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>토닥토닥노트 - 의사를 위한 AI 진료 요약 및 환자 안심 케어 솔루션</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="/open_book_heart_clean_1794109984125.jpg">
 
   <!-- 🌟 기본 SEO 메타 태그 -->
   <meta name="description"
@@ -1462,11 +1464,14 @@
     </div>
 
     <!-- 🌟 무형 서비스(SaaS) 이용 기간 및 환불 정책 (전자상거래 소비자보호법 및 카드사/토스페이먼츠 심사 기준 완벽 충족) -->
-    <div class="service-policy-box" style="margin-top: 40px; background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(56, 189, 248, 0.3); border-radius: 16px; padding: 26px 30px; color: #cbd5e1; font-size: 13.5px; line-height: 1.7; backdrop-filter: blur(10px); max-width: 960px; margin-left: auto; margin-right: auto;">
-      <h4 style="font-size: 16px; font-weight: 800; color: #38bdf8; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+    <div class="service-policy-box"
+      style="margin-top: 40px; background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(56, 189, 248, 0.3); border-radius: 16px; padding: 26px 30px; color: #cbd5e1; font-size: 13.5px; line-height: 1.7; backdrop-filter: blur(10px); max-width: 960px; margin-left: auto; margin-right: auto;">
+      <h4
+        style="font-size: 16px; font-weight: 800; color: #38bdf8; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
         📌 서비스 제공 기간, 이용 방식 및 취소·환불 정책 안내
       </h4>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; text-align: left;">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; text-align: left;">
         <div>
           <strong style="color: white; display: block; margin-bottom: 4px;">• 서비스 형태 및 제공 방식</strong>
           본 서비스는 디지털 클라우드 기반 소프트웨어(SaaS / 무형 서비스)로, 실물 배송 상품이 아니며 결제 완료 즉시 웹 브라우저를 통해 실시간으로 이용 권한이 부여됩니다.
@@ -1484,7 +1489,8 @@
           정기 구독 해지는 마이페이지에서 언제든지 자유롭게 신청하실 수 있습니다. 해지 신청 시 당월 결제 주기 종료일까지 정상 이용 가능하며, 다음 결제일부터는 추가 과금되지 않습니다.
         </div>
       </div>
-      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 12.5px; color: #94a3b8; text-align: center;">
+      <div
+        style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 12.5px; color: #94a3b8; text-align: center;">
         ※ 서비스 이용 문의 및 환불 접수: 고객센터 010-9344-2378 | 이메일 hayabusak23@gmail.com (평일 09:00 ~ 18:00)
       </div>
     </div>
@@ -1649,7 +1655,7 @@
     // 🌟 마스터 설정 연동: 얼리버드 마감 시 정가 요금제로 자동 전환
     (async function syncLandingPricingMode() {
       try {
-        const res = await fetch(`/api/auth?action=earlybird_config&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/earlybird-config?_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data.success && data.config && data.config.earlyBirdActive === false) {
