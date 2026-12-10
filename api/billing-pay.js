@@ -39,6 +39,7 @@ module.exports = async (req, res) => {
 
     const payAmount = Number(amount) || 89000;
     const paymentId = `todak-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const safeCustomerKey = ('todak_billing_customer_' + (customerEmail || 'guest').trim().toLowerCase().replace(/[^a-zA-Z0-9\-_=.@]/g, '')).slice(0, 200);
 
     const postData = JSON.stringify({
       channelKey: PORTONE_CHANNEL_KEY,
@@ -49,7 +50,7 @@ module.exports = async (req, res) => {
       },
       currency: 'KRW',
       customer: {
-        id: customerEmail || 'guest',
+        id: safeCustomerKey,
         name: {
           full: customerName || '원장'
         },

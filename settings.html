@@ -341,16 +341,19 @@
       cursor: pointer;
       transition: all 0.2s;
     }
+
     .delay-radio-chip:hover {
       border-color: #0284c7;
       background: #f0f9ff;
     }
+
     .delay-radio-chip input[type="radio"] {
       accent-color: #0284c7;
       width: 16px;
       height: 16px;
       cursor: pointer;
     }
+
     .delay-radio-chip.selected {
       border-color: #0284c7;
       background: #f0f9ff;
@@ -496,8 +499,10 @@
           </div>
 
           <!-- ⏱️ 카카오 알림톡 예약 발송 지연 시간 설정 -->
-          <div class="form-group full" style="margin-top: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px 20px;">
-            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div class="form-group full"
+            style="margin-top: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px 20px;">
+            <label class="form-label"
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <span style="font-weight: 800; color: #0f172a; font-size: 14.5px;">⏱️ 환자 카카오 알림톡 [예약 발송] 지연 시간</span>
               <span style="font-size: 12px; color: #0284c7; font-weight: 700;">진료실 및 수납 데스크 버튼 연동</span>
             </label>
@@ -1203,6 +1208,8 @@
 
       try {
         const issueId = `issue-${Date.now()}`;
+        const rawCustomerEmail = ((currentUser && currentUser.email) || 'doctor@hospital.com').trim().toLowerCase();
+        const safeCustomerKey = ('todak_billing_customer_' + rawCustomerEmail.replace(/[^a-zA-Z0-9\-_=.@]/g, '')).slice(0, 200);
         showToast("💳 토스페이먼츠 안전 카드 등록창을 불러옵니다...");
 
         const response = await window.PortOne.requestIssueBillingKey({
@@ -1212,7 +1219,7 @@
           issueId: issueId,
           issueName: "토닥토닥노트 정기구독 카드 등록",
           customer: {
-            customerId: (currentUser && currentUser.email) || 'doctor@hospital.com',
+            customerId: safeCustomerKey,
             fullName: (currentUser && currentUser.doctorName) || '홍길동 원장',
             phoneNumber: ((currentUser && currentUser.phone) || '010-9344-2378').replace(/[^0-9]/g, ''),
             email: (currentUser && currentUser.email) || 'doctor@hospital.com'
