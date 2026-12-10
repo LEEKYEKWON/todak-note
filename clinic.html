@@ -2629,7 +2629,8 @@
             medication: parsedResult.medication,
             nextDate: parsedResult.nextDate,
             reportUrl: reportUrl,
-            delayMinutes: targetDelay
+            delayMinutes: targetDelay,
+            hospitalId: hospId || (cachedCurrentUser && cachedCurrentUser.email) || ''
           })
         });
 

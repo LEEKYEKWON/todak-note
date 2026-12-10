@@ -1,6 +1,11 @@
 const https = require('https');
 const crypto = require('crypto');
 
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fabzvobawvtsdprixmyf.supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
+const TEST_ACCOUNT_EMAILS = ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'];
+const TRIAL_SMS_LIMIT = 300;
+
 const SOLAPI_API_KEY = process.env.SOLAPI_API_KEY || 'NCSK8Y3GEABTX0B0KKZJU8';
 const SOLAPI_API_SECRET = process.env.SOLAPI_API_SECRET || 'ANWFHRCJW1UD3OTT9TBJTO2XEQ1N3GED';
 const SENDER_PHONE = process.env.SENDER_PHONE || '01093442378';
@@ -144,7 +149,8 @@ module.exports = async (req, res) => {
       summary,
       medication,
       nextDate,
-      delayMinutes // ⏱️ 지연 시간(분) (0 또는 없으면 즉시, >0이면 예약 발송)
+      delayMinutes, // ⏱️ 지연 시간(분) (0 또는 없으면 즉시, >0이면 예약 발송)
+      hospitalId
     } = req.body || {};
 
     const recipientPhone = (to || receiverPhone || '').replace(/[^0-9]/g, '');
@@ -152,6 +158,38 @@ module.exports = async (req, res) => {
     if (!recipientPhone) {
       res.status(400).json({ error: '수신자 전화번호가 올바르지 않습니다.' });
       return;
+    }
+
+    // 🛡️ 방어 ②: 무료체험(카드 미등록) 병원 알림톡 300건 발송 한도 체크 (테스트 계정 3곳 제외)
+    const cleanHospId = (hospitalId || '').trim().toLowerCase();
+    if (cleanHospId && !TEST_ACCOUNT_EMAILS.includes(cleanHospId)) {
+      try {
+        const sbHeaders = {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        };
+        const userRes = await fetch(`${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(cleanHospId)}&select=email,billing_key`, { headers: sbHeaders });
+        if (userRes.ok) {
+          const users = await userRes.json();
+          if (Array.isArray(users) && users.length > 0 && !users[0].billing_key) {
+            const repRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?hospital_id=eq.${encodeURIComponent(cleanHospId)}&select=id`, { headers: sbHeaders });
+            if (repRes.ok) {
+              const reps = await repRes.json();
+              const sentCount = Array.isArray(reps) ? reps.length : 0;
+              if (sentCount > TRIAL_SMS_LIMIT) {
+                res.status(403).json({
+                  error: `무료체험 기간 알림톡 발송 한도(${TRIAL_SMS_LIMIT}건)를 모두 사용하셨습니다!\n마이페이지에서 결제 카드를 등록하시면 즉시 무제한으로 이용하실 수 있습니다.`,
+                  code: 'TRIAL_LIMIT_EXCEEDED',
+                  limit: TRIAL_SMS_LIMIT
+                });
+                return;
+              }
+            }
+          }
+        }
+      } catch (limitErr) {
+        console.warn('무료체험 발송 한도 조회 예외 (정상 발송 진행):', limitErr.message);
+      }
     }
 
     const host = req.headers.host || 'todak-note.vercel.app';

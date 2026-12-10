@@ -3,6 +3,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fabzvobawvtsdprixmyf.s
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
 const MASTER_SECRET_KEY = process.env.MASTER_SECRET_KEY || 'gsx13009@#';
 const TEST_ACCOUNT_EMAILS = ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'];
+const EXEMPT_TEST_PHONES = ['01093442378'];
 const EARLYBIRD_CONFIG_ID = 'system_earlybird_config';
 const DEFAULT_EARLYBIRD_CONFIG = {
   earlyBirdActive: true,
@@ -138,6 +139,22 @@ module.exports = async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+
+    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커) 차단
+    if (cleanPhone.length >= 8 && !EXEMPT_TEST_PHONES.includes(cleanPhone)) {
+      try {
+        const phoneRes = await supabaseQuery('users?select=email,phone');
+        if (phoneRes.ok && Array.isArray(phoneRes.data)) {
+          const dup = phoneRes.data.find(u => (u.phone || '').replace(/[^0-9]/g, '') === cleanPhone);
+          if (dup) {
+            res.status(409).json({ error: '이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다. 기존 계정으로 로그인해 주세요.' });
+            return;
+          }
+        }
+      } catch (e) { }
+    }
+
     const newUser = {
       email: cleanEmail,
       password,
@@ -239,8 +256,8 @@ module.exports = async (req, res) => {
     }
 
     if (!user) {
-      res.status(401).json({ 
-        error: `등록되지 않은 이메일 주소입니다. 회원가입을 먼저 진행해 주세요.${dbError ? ' (DB 응답: ' + JSON.stringify(dbError) + ')' : ''}` 
+      res.status(401).json({
+        error: `등록되지 않은 이메일 주소입니다. 회원가입을 먼저 진행해 주세요.${dbError ? ' (DB 응답: ' + JSON.stringify(dbError) + ')' : ''}`
       });
       return;
     }
@@ -327,7 +344,7 @@ module.exports = async (req, res) => {
         res.status(200).json({ success: true, user });
         return;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (global._usersCache[email]) {
       res.status(200).json({ success: true, user: global._usersCache[email] });

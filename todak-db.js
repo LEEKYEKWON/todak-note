@@ -9,6 +9,7 @@ const SUPABASE_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
 
 const TodakDB = {
   TEST_ACCOUNT_EMAILS: ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'],
+  EXEMPT_TEST_PHONES: ['01093442378'],
 
   // 🌟 전역 얼리버드 설정 조회 및 사용자별 얼리버드 혜택 자격 판별
   async getEarlyBirdConfig() {
@@ -106,6 +107,33 @@ const TodakDB = {
   // 1. 회원가입
   async signUp({ email, password, doctorName, hospitalName, phone, plan }) {
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+
+    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커 무료체험 반복) 차단
+    if (cleanPhone.length >= 8 && !this.EXEMPT_TEST_PHONES.includes(cleanPhone)) {
+      try {
+        const phoneCheckRes = await fetch(`${SUPABASE_URL}/rest/v1/users?select=email,phone`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (phoneCheckRes.ok) {
+          const allUsers = await phoneCheckRes.json();
+          if (Array.isArray(allUsers)) {
+            const dup = allUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === cleanPhone);
+            if (dup) {
+              throw new Error('이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다.\n기존 계정으로 로그인하시거나 고객센터로 문의해 주세요.');
+            }
+          }
+        }
+      } catch (dupErr) {
+        if (dupErr.message && dupErr.message.includes('이미 무료체험')) {
+          throw dupErr;
+        }
+      }
+    }
+
     const res = await fetch(`${SUPABASE_URL}/rest/v1/users`, {
       method: 'POST',
       headers: {
