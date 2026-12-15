@@ -591,8 +591,7 @@
         style="display: none; margin-top: 16px; padding: 18px 20px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
           <div id="downgradeBannerTitle" style="font-size: 14.5px; font-weight: 800; color: #334155;">플랜 변경 및 구독 관리</div>
-          <div id="downgradeBannerDesc" style="font-size: 12.5px; color: #64748b; margin-top: 2px;">이번 결제 주기까지 고급형을 그대로 이용하시고, 다음 결제일부터 기본형(월
-            89,000원)으로 자동 전환됩니다.</div>
+          <div id="downgradeBannerDesc" style="font-size: 12.5px; color: #64748b; margin-top: 2px;">기본형 변경 신청 시 다음 결제일부터 적용되며, 경영 대시보드·재방문 자동 알림톡·병원 전용 로고 기능은 제외됩니다.</div>
         </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" id="btnDowngradePlan" onclick="downgradeToStandard()"
@@ -979,7 +978,7 @@
           }
         } else {
           if (bannerTitle) bannerTitle.textContent = '플랜 변경 및 구독 관리';
-          if (bannerDesc) bannerDesc.textContent = `이번 결제 주기까지 고급형을 그대로 이용하시고, 다음 결제일부터 기본형(${pricing.stdPriceText})으로 자동 전환됩니다.`;
+          if (bannerDesc) bannerDesc.textContent = `기본형(${pricing.stdPriceText}) 변경 신청 시 다음 결제일부터 적용되며, 경영 대시보드·재방문 자동 알림톡·병원 전용 로고 기능은 제외됩니다.`;
           if (downgradeBtn) {
             downgradeBtn.textContent = '기본형(Standard)으로 변경';
             downgradeBtn.style.color = '#475569';
