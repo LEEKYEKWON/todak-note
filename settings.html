@@ -579,8 +579,8 @@
           <button type="button" class="upgrade-btn" onclick="upgradeToPro()">
             고급형 Pro로 업그레이드
           </button>
-          <button type="button" onclick="handleCancelSubscription()"
-            style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
+          <button type="button" id="btnCancelSubStd" onclick="handleCancelSubscription()"
+            style="display: none; white-space: nowrap; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
             구독 해지
           </button>
         </div>
@@ -598,8 +598,8 @@
             style="background: white; color: #475569; border: 1.5px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
             기본형(Standard)으로 변경
           </button>
-          <button type="button" onclick="handleCancelSubscription()"
-            style="background: white; color: #ef4444; border: 1.5px solid #fca5a5; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
+          <button type="button" id="btnCancelSubPro" onclick="handleCancelSubscription()"
+            style="display: none; white-space: nowrap; background: white; color: #ef4444; border: 1.5px solid #fca5a5; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
             구독 해지
           </button>
         </div>
@@ -911,6 +911,8 @@
       const cardDesc = document.getElementById('billingCardDesc');
       const btnPayNow = document.getElementById('btnTestPayNow');
       const btnRegister = document.getElementById('btnRegisterCard');
+      const btnCancelStd = document.getElementById('btnCancelSubStd');
+      const btnCancelPro = document.getElementById('btnCancelSubPro');
 
       if (currentUser.billingKey) {
         if (cardBadge) {
@@ -927,6 +929,8 @@
         if (btnRegister) {
           btnRegister.textContent = '💳 결제 카드 변경';
         }
+        if (btnCancelStd) btnCancelStd.style.display = 'inline-block';
+        if (btnCancelPro) btnCancelPro.style.display = 'inline-block';
       } else {
         if (cardBadge) {
           cardBadge.style.background = '#e2e8f0';
@@ -944,6 +948,8 @@
         if (btnRegister) {
           btnRegister.textContent = '💳 결제 카드 등록 & 구독 시작';
         }
+        if (btnCancelStd) btnCancelStd.style.display = 'none';
+        if (btnCancelPro) btnCancelPro.style.display = 'none';
       }
 
       if (isPro) {
