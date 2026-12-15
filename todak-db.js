@@ -109,7 +109,7 @@ const TodakDB = {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
 
-    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커 무료체험 반복) 차단
+    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커 무료체험 반복) 차단 (현재 회원 + 탈퇴 이력 포함)
     if (cleanPhone.length >= 8 && !this.EXEMPT_TEST_PHONES.includes(cleanPhone)) {
       try {
         const phoneCheckRes = await fetch(`${SUPABASE_URL}/rest/v1/users?select=email,phone`, {
@@ -125,6 +125,21 @@ const TodakDB = {
             if (dup) {
               throw new Error('이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다.\n기존 계정으로 로그인하시거나 고객센터로 문의해 주세요.');
             }
+          }
+        }
+        const wdCheckRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?id=eq.system_withdrawn_phones&select=raw_data`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (wdCheckRes.ok) {
+          const wdRows = await wdCheckRes.json();
+          const wdPhones = (Array.isArray(wdRows) && Array.isArray(wdRows[0]?.raw_data?.phones))
+            ? wdRows[0].raw_data.phones
+            : [];
+          if (wdPhones.includes(cleanPhone)) {
+            throw new Error('이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다.\n재가입이 필요하신 경우 고객센터로 문의해 주세요.');
           }
         }
       } catch (dupErr) {

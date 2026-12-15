@@ -700,6 +700,14 @@
         </table>
       </div>
     </div>
+
+    <div style="margin-top: 28px; padding: 8px 4px 16px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 12.5px; color: #94a3b8;">
+      <span>토닥토닥노트 이용을 종료하시겠습니까?</span>
+      <button type="button" onclick="handleWithdrawAccount()"
+        style="background: none; border: none; padding: 0; font-size: 12.5px; color: #64748b; text-decoration: underline; cursor: pointer; font-weight: 600;">
+        회원 탈퇴
+      </button>
+    </div>
   </main>
 
   <!-- 🏥 진료실 슬롯 추가/수정 모달 -->
@@ -1299,6 +1307,53 @@
         } catch (err) {
           alert('구독 해지 실패: ' + err.message);
         }
+      }
+    }
+
+    // 🌟 회원 탈퇴 (계정·카드·자동결제 스케줄 즉시 삭제 + 재가입 무료체험 악용 방어)
+    async function handleWithdrawAccount() {
+      if (!currentUser || !currentUser.email) {
+        alert('로그인 정보를 확인할 수 없습니다.');
+        return;
+      }
+
+      if (!confirm('토닥토닥노트 회원 탈퇴를 진행하시겠습니까?\n\n• 등록된 정기결제 카드 및 자동결제 스케줄이 즉시 해지됩니다.\n• 병원 정보, 로고 및 진료실 설정이 영구 삭제되며 복구할 수 없습니다.\n• 무료체험 반복 이용 방지를 위해 동일 병원 전화번호로는 무료체험 재이용이 제한됩니다.')) {
+        return;
+      }
+
+      if (!confirm('정말로 회원 탈퇴를 진행하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+        return;
+      }
+
+      try {
+        showToast('⏳ 회원 탈퇴를 안전하게 처리하고 있습니다...');
+        const targetEmail = currentUser.email;
+        const cleanEmail = targetEmail.trim().toLowerCase();
+
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'withdraw',
+            email: targetEmail
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || '회원 탈퇴 처리에 실패했습니다.');
+        }
+
+        localStorage.removeItem('todak_current_user');
+        localStorage.removeItem('todak_selected_room');
+        localStorage.removeItem('todak_user_' + targetEmail);
+        localStorage.removeItem('todak_user_' + cleanEmail);
+        localStorage.removeItem(getKakaoDelayKey(targetEmail));
+        currentBillingSchedule = null;
+
+        alert('[회원 탈퇴 완료]\n계정과 등록된 결제 정보가 모두 안전하게 삭제되었습니다.\n그동안 토닥토닥노트를 이용해 주셔서 감사했습니다.');
+        window.location.href = 'index.html';
+      } catch (err) {
+        alert('회원 탈퇴 실패: ' + (err.message || '오류가 발생했습니다.'));
       }
     }
 

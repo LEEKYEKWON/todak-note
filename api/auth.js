@@ -5,6 +5,8 @@ const MASTER_SECRET_KEY = process.env.MASTER_SECRET_KEY || 'gsx13009@#';
 const TEST_ACCOUNT_EMAILS = ['toss-test@todak.com', 'hayabusak@hotmail.com', 'hayabusak@naver.com'];
 const EXEMPT_TEST_PHONES = ['01093442378'];
 const EARLYBIRD_CONFIG_ID = 'system_earlybird_config';
+const WITHDRAWN_PHONES_ID = 'system_withdrawn_phones';
+const BILLING_SCHEDULES_ID = 'system_billing_schedules';
 const DEFAULT_EARLYBIRD_CONFIG = {
   earlyBirdActive: true,
   earlyBirdLimit: 50,
@@ -141,7 +143,7 @@ module.exports = async (req, res) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
 
-    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커) 차단
+    // 🛡️ 방어 ①: 동일 병원 전화번호 중복 가입(체리피커) 차단 (현재 회원 + 탈퇴 이력 포함)
     if (cleanPhone.length >= 8 && !EXEMPT_TEST_PHONES.includes(cleanPhone)) {
       try {
         const phoneRes = await supabaseQuery('users?select=email,phone');
@@ -151,6 +153,14 @@ module.exports = async (req, res) => {
             res.status(409).json({ error: '이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다. 기존 계정으로 로그인해 주세요.' });
             return;
           }
+        }
+        const wdRes = await supabaseQuery(`reports?id=eq.${WITHDRAWN_PHONES_ID}&select=raw_data`);
+        const wdPhones = (wdRes.ok && Array.isArray(wdRes.data) && Array.isArray(wdRes.data[0]?.raw_data?.phones))
+          ? wdRes.data[0].raw_data.phones
+          : [];
+        if (wdPhones.includes(cleanPhone)) {
+          res.status(409).json({ error: '이미 무료체험 또는 가입 이력이 있는 병원 전화번호입니다. 재가입이 필요하신 경우 고객센터로 문의해 주세요.' });
+          return;
         }
       } catch (e) { }
     }
@@ -309,6 +319,92 @@ module.exports = async (req, res) => {
 
     res.status(200).json({ success: true, user: global._usersCache[cleanEmail] });
     return;
+  }
+
+  // 3-2. 회원 탈퇴 (POST /api/auth?action=withdraw)
+  if (req.method === 'POST' && action === 'withdraw') {
+    const { email } = req.body || {};
+    if (!email) {
+      res.status(400).json({ error: '이메일이 필요합니다.' });
+      return;
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const nowIso = new Date().toISOString();
+
+    try {
+      // 1) 기존 전화번호 확보 후 무료체험 재악용 방지 목록에 저장
+      const userRes = await supabaseQuery(`users?email=eq.${encodeURIComponent(cleanEmail)}&select=email,phone`);
+      const userRow = (userRes.ok && Array.isArray(userRes.data) && userRes.data[0]) ? userRes.data[0] : null;
+      const cleanPhone = ((userRow && userRow.phone) || '').replace(/[^0-9]/g, '');
+
+      if (cleanPhone.length >= 8 && !EXEMPT_TEST_PHONES.includes(cleanPhone)) {
+        try {
+          const wdRes = await supabaseQuery(`reports?id=eq.${WITHDRAWN_PHONES_ID}&select=raw_data`);
+          const prevPhones = (wdRes.ok && Array.isArray(wdRes.data) && Array.isArray(wdRes.data[0]?.raw_data?.phones))
+            ? wdRes.data[0].raw_data.phones
+            : [];
+          if (!prevPhones.includes(cleanPhone)) {
+            const nextPhones = [...prevPhones, cleanPhone];
+            await supabaseQuery('reports', {
+              method: 'POST',
+              prefer: 'resolution=merge-duplicates,return=representation',
+              body: JSON.stringify({
+                id: WITHDRAWN_PHONES_ID,
+                hospital_name: '__SYSTEM__',
+                patient_name: '__SYSTEM_WITHDRAWN_PHONES__',
+                next_visit_date: '',
+                raw_data: { phones: nextPhones, updatedAt: nowIso },
+                created_at: nowIso
+              })
+            });
+          }
+        } catch (wdErr) {
+          console.warn('[Auth Withdraw] 탈퇴 전화번호 기록 예외:', wdErr);
+        }
+      }
+
+      // 2) 등록된 정기결제 스케줄 즉시 삭제
+      try {
+        const schedRes = await supabaseQuery(`reports?id=eq.${BILLING_SCHEDULES_ID}&select=raw_data`);
+        if (schedRes.ok && Array.isArray(schedRes.data) && schedRes.data[0]?.raw_data) {
+          const schedules = { ...schedRes.data[0].raw_data };
+          if (schedules[cleanEmail]) {
+            delete schedules[cleanEmail];
+            await supabaseQuery('reports', {
+              method: 'POST',
+              prefer: 'resolution=merge-duplicates,return=representation',
+              body: JSON.stringify({
+                id: BILLING_SCHEDULES_ID,
+                hospital_name: '__SYSTEM__',
+                patient_name: '__SYSTEM_BILLING_SCHEDULES__',
+                next_visit_date: '',
+                raw_data: schedules,
+                created_at: nowIso
+              })
+            });
+          }
+        }
+      } catch (schedErr) {
+        console.warn('[Auth Withdraw] 결제 스케줄 삭제 예외:', schedErr);
+      }
+
+      // 3) Supabase users 테이블에서 계정 영구 삭제
+      const delRes = await supabaseQuery(`users?email=eq.${encodeURIComponent(cleanEmail)}`, {
+        method: 'DELETE'
+      });
+      if (!delRes.ok) {
+        res.status(500).json({ error: '계정 삭제에 실패했습니다.', details: delRes });
+        return;
+      }
+
+      delete global._usersCache[cleanEmail];
+      res.status(200).json({ success: true });
+      return;
+    } catch (err) {
+      res.status(500).json({ error: err.message || '회원 탈퇴 처리 중 오류가 발생했습니다.' });
+      return;
+    }
   }
 
   // 4. 프로필 조회 (GET /api/auth?email=...) 및 전체 초기화 (GET /api/auth?action=reset_all)
