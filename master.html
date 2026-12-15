@@ -783,7 +783,7 @@
 
       // 2. Supabase reports 테이블에서 실제 누적 발송 건수 집계 (시스템 설정 행 제외)
       try {
-        const repRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?select=id&id=neq.system_earlybird_config`, {
+        const repRes = await fetch(`${SUPABASE_URL}/rest/v1/reports?select=id&id=not.like.system_*`, {
           headers: {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -792,7 +792,7 @@
         if (repRes.ok) {
           const reps = await repRes.json();
           if (Array.isArray(reps)) {
-            totalReportsCount = reps.length;
+            totalReportsCount = reps.filter(r => !String(r.id || '').startsWith('system_')).length;
           }
         }
       } catch (e) { }
