@@ -558,7 +558,7 @@
             <span class="card-badge" style="background: #dcfce7; color: #15803d; font-weight: 800;">이용 중 (정상)</span>
           </div>
           <div class="plan-price-text">
-            구독 금액: <span id="displayPlanPrice" class="plan-price-bold">월 139,000원</span> (얼리버드 특가 적용)
+            구독 금액: <span id="displayPlanPrice" class="plan-price-bold">월 139,000원</span>
           </div>
           <ul id="displayPlanFeatures" class="plan-features-list">
             <li>기본형의 모든 기능 포함</li>
@@ -590,12 +590,12 @@
       <div id="downgradeBanner"
         style="display: none; margin-top: 16px; padding: 18px 20px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
-          <div style="font-size: 14.5px; font-weight: 800; color: #334155;">플랜 변경 및 구독 관리</div>
-          <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;">이번 결제 주기까지 고급형을 그대로 이용하시고, 다음 결제일부터 기본형(월
+          <div id="downgradeBannerTitle" style="font-size: 14.5px; font-weight: 800; color: #334155;">플랜 변경 및 구독 관리</div>
+          <div id="downgradeBannerDesc" style="font-size: 12.5px; color: #64748b; margin-top: 2px;">이번 결제 주기까지 고급형을 그대로 이용하시고, 다음 결제일부터 기본형(월
             89,000원)으로 자동 전환됩니다.</div>
         </div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" onclick="downgradeToStandard()"
+          <button type="button" id="btnDowngradePlan" onclick="downgradeToStandard()"
             style="background: white; color: #475569; border: 1.5px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
             기본형(Standard)으로 변경
           </button>
@@ -624,10 +624,6 @@
           <button type="button" id="btnRegisterCard" class="upgrade-btn" style="padding: 10px 18px; font-size: 13.5px;"
             onclick="handleOpenPortOneBilling()">
             💳 결제 카드 등록 / 변경
-          </button>
-          <button type="button" id="btnTestPayNow" class="nav-btn secondary" style="font-size: 13px; display: none;"
-            onclick="handleTestPayCurrentPlan()">
-            ⚡ 지금 1회 즉시 결제 테스트
           </button>
         </div>
       </div>
@@ -970,9 +966,9 @@
         if (downgradeBanner) downgradeBanner.style.display = 'flex';
 
         // 전환 예약 상태일 때 배너 UI 갱신
-        const bannerTitle = downgradeBanner.querySelector('div div:first-child');
-        const bannerDesc = downgradeBanner.querySelector('div div:last-child');
-        const downgradeBtn = downgradeBanner.querySelector('button');
+        const bannerTitle = document.getElementById('downgradeBannerTitle');
+        const bannerDesc = document.getElementById('downgradeBannerDesc');
+        const downgradeBtn = document.getElementById('btnDowngradePlan');
         if (isPendingStandard) {
           if (bannerTitle) bannerTitle.textContent = '플랜 변경 예약 완료 (기본형 전환 예정)';
           if (bannerDesc) bannerDesc.textContent = `${currentUser.pendingDate || '다음 결제일'}까지 고급형 Pro 혜택을 온전히 이용하실 수 있습니다. 다음 결제일부터 ${pricing.stdPriceText}으로 자동 전환됩니다.`;
