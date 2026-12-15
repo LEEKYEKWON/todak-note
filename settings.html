@@ -605,6 +605,31 @@
         </div>
       </div>
 
+      <!-- 🎁 무료체험 중 원장님에게만 보이는 정식 구독 플랜 선택 박스 -->
+      <div id="trialPlanSelectorBox" style="display: none; margin-top: 20px; padding: 20px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px;">
+        <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">🎯 정식 구독 시 이용하실 요금제 선택</div>
+        <div style="font-size: 12.5px; color: #475569; margin-bottom: 14px;">현재 무료체험 기간 동안 고급형(Pro) 전 기능을 무료로 체험 중입니다. 아래에서 원하시는 요금제를 선택 후 카드를 등록해 주세요.</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;">
+          <div id="trialOptPro" onclick="selectTrialSubscribePlan('Pro')"
+            style="background: #ffffff; border: 2px solid #0284c7; border-radius: 12px; padding: 14px 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12); transition: all 0.2s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <strong style="font-size: 14.5px; color: #0f172a;">⭐ 고급형 (Pro)</strong>
+              <span style="font-size: 11px; font-weight: 800; background: #e0f2fe; color: #0284c7; padding: 2px 7px; border-radius: 9999px;">추천</span>
+            </div>
+            <div id="trialOptProPrice" style="font-size: 16px; font-weight: 900; color: #0284c7; margin-bottom: 4px;">월 139,000원</div>
+            <div style="font-size: 12px; color: #64748b; line-height: 1.45;">경영 대시보드 · 재방문 자동 알림톡 · 병원 전용 로고 포함</div>
+          </div>
+          <div id="trialOptStd" onclick="selectTrialSubscribePlan('Standard')"
+            style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <strong style="font-size: 14.5px; color: #0f172a;">🟢 기본형 (Standard)</strong>
+            </div>
+            <div id="trialOptStdPrice" style="font-size: 16px; font-weight: 900; color: #334155; margin-bottom: 4px;">월 89,000원</div>
+            <div style="font-size: 12px; color: #64748b; line-height: 1.45;">AI 진료 요약 · 카톡 리포트 발송 · 네이버 영수증 리뷰</div>
+          </div>
+        </div>
+      </div>
+
       <!-- 결제 카드 등록 / 관리 영역 (포트원 V2 + 토스페이먼츠 정기결제 연동) -->
       <div
         style="margin-top: 20px; padding: 20px; background: #f8fafc; border-radius: 14px; border: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
@@ -894,9 +919,31 @@
       };
     }
 
+    let selectedSubscribePlan = 'Pro';
+
+    function selectTrialSubscribePlan(plan) {
+      selectedSubscribePlan = (plan || 'Pro').toLowerCase() === 'standard' ? 'Standard' : 'Pro';
+      const proBox = document.getElementById('trialOptPro');
+      const stdBox = document.getElementById('trialOptStd');
+      if (proBox && stdBox) {
+        if (selectedSubscribePlan === 'Pro') {
+          proBox.style.border = '2px solid #0284c7';
+          proBox.style.boxShadow = '0 2px 8px rgba(2, 132, 199, 0.14)';
+          stdBox.style.border = '1.5px solid #cbd5e1';
+          stdBox.style.boxShadow = 'none';
+        } else {
+          stdBox.style.border = '2px solid #0284c7';
+          stdBox.style.boxShadow = '0 2px 8px rgba(2, 132, 199, 0.14)';
+          proBox.style.border = '1.5px solid #cbd5e1';
+          proBox.style.boxShadow = 'none';
+        }
+      }
+    }
+
     function renderPlanInfo() {
-      const isPro = (currentUser.plan || 'Pro').toLowerCase() === 'pro';
-      const isPendingStandard = isPro && currentUser.pendingPlan === 'Standard';
+      const isSubscribed = Boolean(currentUser && currentUser.billingKey);
+      const isPro = !isSubscribed || (currentUser.plan || 'Pro').toLowerCase() === 'pro';
+      const isPendingStandard = isSubscribed && isPro && currentUser.pendingPlan === 'Standard';
       const pricing = getPlanPricing();
 
       const badge = document.getElementById('planBadge');
@@ -904,6 +951,7 @@
       const planPriceEl = document.getElementById('displayPlanPrice');
       const upgradeBanner = document.getElementById('upgradeBanner');
       const downgradeBanner = document.getElementById('downgradeBanner');
+      const trialSelectorBox = document.getElementById('trialPlanSelectorBox');
       const featuresEl = document.getElementById('displayPlanFeatures');
 
       // 💳 카드 등록 상태 UI 반영
@@ -959,8 +1007,8 @@
           badge.textContent = `⭐ 고급형 Pro 이용중${pDate}`;
           planNameEl.textContent = `고급형 (Pro) - 전환 예약됨`;
         } else {
-          badge.textContent = '⭐ 고급형 Pro 이용중';
-          planNameEl.textContent = '고급형 (Pro)';
+          badge.textContent = isSubscribed ? '⭐ 고급형 Pro 이용중' : '🎁 고급형 Pro 무료체험 중';
+          planNameEl.textContent = isSubscribed ? '고급형 (Pro)' : '고급형 (Pro) · 무료체험';
         }
         if (pricing.extraSlotCount > 0) {
           planPriceEl.innerHTML = `월 <strong>${pricing.totalMonthlyPrice.toLocaleString()}원</strong> <span style="font-size: 13px; font-weight: 500; color: #64748b;">(기본 ${pricing.basePrice.toLocaleString()}원 + 추가 슬롯 ${pricing.extraSlotCount}개 ${pricing.extraSlotTotal.toLocaleString()}원)</span>`;
@@ -968,7 +1016,17 @@
           planPriceEl.textContent = `${pricing.proPriceText} ${pricing.priceLabel}`;
         }
         upgradeBanner.style.display = 'none';
-        if (downgradeBanner) downgradeBanner.style.display = 'flex';
+        if (downgradeBanner) downgradeBanner.style.display = isSubscribed ? 'flex' : 'none';
+        if (trialSelectorBox) {
+          trialSelectorBox.style.display = isSubscribed ? 'none' : 'block';
+          const proPriceTxt = pricing.isEarlyBird ? `${pricing.proPriceText} (얼리버드 특가)` : pricing.proPriceText;
+          const stdPriceTxt = pricing.isEarlyBird ? `${pricing.stdPriceText} (얼리버드 특가)` : pricing.stdPriceText;
+          const proOptPriceEl = document.getElementById('trialOptProPrice');
+          const stdOptPriceEl = document.getElementById('trialOptStdPrice');
+          if (proOptPriceEl) proOptPriceEl.textContent = proPriceTxt;
+          if (stdOptPriceEl) stdOptPriceEl.textContent = stdPriceTxt;
+          if (!isSubscribed) selectTrialSubscribePlan(selectedSubscribePlan);
+        }
 
         // 전환 예약 상태일 때 배너 UI 갱신
         const bannerTitle = document.getElementById('downgradeBannerTitle');
@@ -1007,8 +1065,9 @@
         } else {
           planPriceEl.textContent = `${pricing.stdPriceText} ${pricing.priceLabel}`;
         }
-        upgradeBanner.style.display = 'flex';
+        upgradeBanner.style.display = isSubscribed ? 'flex' : 'none';
         if (downgradeBanner) downgradeBanner.style.display = 'none';
+        if (trialSelectorBox) trialSelectorBox.style.display = 'none';
 
         featuresEl.innerHTML = `
           <li>진료 대화 AI 자동 요약 & 리포트 무제한 발송</li>
@@ -1235,12 +1294,16 @@
         const billingKey = response.billingKey;
         const isFirstSubscription = !currentUser.billingKey;
         const pricing = getPlanPricing();
-        const firstPayAmount = pricing.totalMonthlyPrice;
-        const planTitle = pricing.isPro ? '고급형(Pro) 월 구독료' : '기본형(Standard) 월 구독료';
+        const targetPlan = isFirstSubscription ? selectedSubscribePlan : (currentUser.plan || 'Pro');
+        const targetIsPro = targetPlan.toLowerCase() === 'pro';
+        const targetBasePrice = targetIsPro ? pricing.proPrice : pricing.stdPrice;
+        const targetSlotPrice = targetIsPro ? 99000 : 74000;
+        const firstPayAmount = targetBasePrice + (pricing.extraSlotCount * targetSlotPrice);
+        const planTitle = targetIsPro ? '고급형(Pro) 월 구독료' : '기본형(Standard) 월 구독료';
 
-        // 🌟 신규 구독 시작인 경우 첫 달 구독료 즉시 자동 승인 결제
+        // 🌟 신규 구독 시작인 경우 선택한 플랜으로 첫 달 구독료 즉시 자동 승인 결제
         if (isFirstSubscription) {
-          showToast(`⚡ 첫 달 구독료(${firstPayAmount.toLocaleString()}원) 자동 승인을 진행합니다...`);
+          showToast(`⚡ ${targetIsPro ? '고급형(Pro)' : '기본형(Standard)'} 첫 달 구독료(${firstPayAmount.toLocaleString()}원) 자동 승인을 진행합니다...`);
           const payRes = await fetch('/api/billing-pay', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1260,13 +1323,17 @@
           }
         }
 
-        // 🌟 Supabase DB (users.billing_key) 및 로컬 스토리지에 영구 저장
+        // 🌟 Supabase DB (선택한 plan + users.billing_key) 및 로컬 스토리지에 영구 저장
+        currentUser.plan = targetPlan;
         currentUser.billingKey = billingKey;
         currentUser.billingRegisteredAt = new Date().toISOString();
         if (window.TodakDB && currentUser && currentUser.email) {
           try {
             currentUser = await TodakDB.updateProfile({
               email: currentUser.email,
+              plan: targetPlan,
+              pendingPlan: null,
+              pendingDate: null,
               billingKey: billingKey
             });
           } catch (dbErr) {

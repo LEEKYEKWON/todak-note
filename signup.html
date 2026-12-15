@@ -214,8 +214,8 @@
     <!-- 7일 무료체험 얼리버드 혜택 안내 배너 -->
     <div id="earlyBirdNoticeBanner"
       style="background: rgba(14, 165, 233, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 13px 16px; margin-bottom: 22px; text-align: center; font-size: 13.5px; color: #7dd3fc; line-height: 1.55; word-break: keep-all;">
-      🎁 <strong>7일 무료체험 중 구독 결제 시 [선착순 50명 얼리버드 평생 할인가]가 적용됩니다.</strong><br>
-      <span style="font-size: 12px; color: #94a3b8;">(선착순 50명 마감 또는 무료체험 종료 후 결제 시 정가 적용)</span>
+      🎁 <strong>7일간 고급형(Pro) 전체 기능이 무료로 제공됩니다.</strong><br>
+      <span style="font-size: 12px; color: #94a3b8;">(결제 카드 등록 시 기본형/고급형 중 원하시는 플랜을 선택하실 수 있으며, 체험 중 등록 시 선착순 50명 얼리버드 평생 할인가가 적용됩니다)</span>
     </div>
 
     <form onsubmit="handleSignup(event)">
@@ -262,26 +262,19 @@
   </div>
 
   <script>
-    // URL 파라미터에서 선택한 플랜 가져오기 (예: ?plan=standard 또는 ?plan=pro)
-    const urlParams = new URLSearchParams(window.location.search);
-    let currentPlan = urlParams.get('plan') || 'pro';
+    // 🎁 무료체험은 항상 고급형(Pro) 전체 기능으로 시작
+    let currentPlan = 'pro';
 
     function selectPlan(plan) {
-      currentPlan = plan;
+      currentPlan = 'pro';
       const stdTab = document.getElementById('tabPlanStandard');
       const proTab = document.getElementById('tabPlanPro');
-
-      if (plan === 'standard') {
-        stdTab.classList.add('active');
-        proTab.classList.remove('active');
-      } else {
-        proTab.classList.add('active');
-        stdTab.classList.remove('active');
-      }
+      if (proTab) proTab.classList.add('active');
+      if (stdTab) stdTab.classList.remove('active');
     }
 
-    // 초기 로딩 시 플랜 설정
-    selectPlan(currentPlan);
+    // 초기 로딩 시 고급형(Pro) 기본 활성
+    selectPlan('pro');
 
     async function handleSignup(e) {
       e.preventDefault();
@@ -303,7 +296,7 @@
           doctorName,
           hospitalName,
           phone,
-          plan: currentPlan === 'standard' ? 'Standard' : 'Pro'
+          plan: 'Pro'
         });
 
         // 🌟 [실시간 알림] 대표님 네이버 이메일로 신규 회원가입 알림 자동 전송 (비동기)
@@ -351,7 +344,7 @@
           if (proOrig) proOrig.style.display = 'none';
           if (proPrice) proPrice.textContent = '월 199,000원';
           if (banner) {
-            banner.innerHTML = '📢 <strong>선착순 50명 얼리버드 프로모션이 마감되어 정가 요금제로 운영 중입니다.</strong><br><span style="font-size: 12px; color: #94a3b8;">(7일 무료체험 기간 동안 카드 등록 없이 자유롭게 이용해 보실 수 있습니다)</span>';
+            banner.innerHTML = '📢 <strong>7일간 고급형(Pro) 전체 기능이 무료로 제공됩니다.</strong><br><span style="font-size: 12px; color: #94a3b8;">(선착순 50명 얼리버드 프로모션 마감으로 결제 카드 등록 시 정가 요금제 중 선택하실 수 있습니다)</span>';
           }
         }
       } catch (e) { }
