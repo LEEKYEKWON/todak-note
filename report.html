@@ -7,7 +7,8 @@
   <title>토닥토닥 안심 진료노트</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
   <script>
     // 카카오 JavaScript SDK 초기화 (대표님 정식 발급 키)
@@ -259,9 +260,11 @@
       <div id="hospLogoContainer" style="display: none; margin-bottom: 8px;">
         <img id="hospLogoImg" src="" alt="병원 로고" style="max-height: 40px; max-width: 140px; object-fit: contain;">
       </div>
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
         <div class="hospital-tag" id="hospName">토닥토닥 안심진료</div>
-        <div class="doctor-tag" id="reportDoctorTag" style="display: none; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-size: 12.5px; font-weight: 700; padding: 2.5px 9px; border-radius: 6px; align-items: center;">
+        <div class="doctor-tag" id="reportDoctorTag"
+          style="display: none; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-size: 12.5px; font-weight: 700; padding: 2.5px 9px; border-radius: 6px; align-items: center;">
           <span id="reportDoctorName">담당 원장</span>
         </div>
       </div>
@@ -303,7 +306,8 @@
     <!-- 5. 토닥토닥 마음 안심 한마디 -->
     <div class="info-section warm-box">
       <div class="info-section-title" style="color: #be185d;">🌷 토닥토닥 마음 안심 한마디</div>
-      <div id="warmMessage" class="section-text" style="color: #831843; font-weight: 500;">환자분의 빠른 쾌유를 진심으로 응원합니다. 따뜻하고 편안한 하루 보내세요! ❤️</div>
+      <div id="warmMessage" class="section-text" style="color: #831843; font-weight: 500;">환자분의 빠른 쾌유를 진심으로 응원합니다. 따뜻하고
+        편안한 하루 보내세요! ❤️</div>
     </div>
 
     <!-- 6. 눈에 확 띄는 안심 법적 고지 배너 -->
@@ -558,7 +562,7 @@
                 }
               }
             }
-          } catch(e) {}
+          } catch (e) { }
         }
       }
       // 병원명
@@ -669,7 +673,7 @@
       const urlParams = new URLSearchParams(window.location.search);
       const reportId = urlParams.get('id') || (window._currentReportData && window._currentReportData.reportId) || '';
       const cParam = urlParams.get('c');
-      
+
       let cleanShareUrl = window.location.href;
       if (reportId) {
         cleanShareUrl = `${window.location.origin}/report.html?id=${reportId}`;
@@ -695,7 +699,7 @@
           title: `[${hospClean}] ${pTitle}`,
           text: shareText,
           url: cleanShareUrl
-        }).catch(() => {});
+        }).catch(() => { });
         return;
       }
 
