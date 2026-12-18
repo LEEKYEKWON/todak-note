@@ -539,19 +539,23 @@
         }
       }
 
-      // 만약 data에 로고나 네이버링크가 없다면, 브라우저 로컬 데이터에서도 백업 확인
+      // 만약 data에 로고나 네이버링크가 없다면, 병원명이 정확히 일치할 때만 브라우저 로컬 데이터 백업 확인
       if (!currentNaverUrl || !data.logoUrl) {
         const localUser = localStorage.getItem('todak_current_user');
         if (localUser) {
           try {
             const u = JSON.parse(localUser);
-            if (!currentNaverUrl && u.naverReviewUrl) currentNaverUrl = u.naverReviewUrl.trim();
-            if (!data.logoUrl && u.logoUrl) {
-              const logoContainer = document.getElementById('hospLogoContainer');
-              const logoImg = document.getElementById('hospLogoImg');
-              if (logoContainer && logoImg) {
-                logoImg.src = u.logoUrl;
-                logoContainer.style.display = 'block';
+            const cleanDataHosp = (data.hospitalName || '').replace(/^[🏥🏢🏛️\s]+/, '').trim();
+            const cleanLocalHosp = (u.hospitalName || '').replace(/^[🏥🏢🏛️\s]+/, '').trim();
+            if (cleanDataHosp && cleanLocalHosp && cleanDataHosp === cleanLocalHosp) {
+              if (!currentNaverUrl && u.naverReviewUrl) currentNaverUrl = u.naverReviewUrl.trim();
+              if (!data.logoUrl && u.logoUrl) {
+                const logoContainer = document.getElementById('hospLogoContainer');
+                const logoImg = document.getElementById('hospLogoImg');
+                if (logoContainer && logoImg) {
+                  logoImg.src = u.logoUrl;
+                  logoContainer.style.display = 'block';
+                }
               }
             }
           } catch(e) {}
