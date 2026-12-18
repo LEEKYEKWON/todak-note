@@ -424,7 +424,8 @@ module.exports = async (req, res) => {
         const targetList = [];
 
         for (const r of allReports) {
-          if (String(r.id || '').startsWith('system_')) continue;
+          const rid = String(r.id || '');
+          if (rid.startsWith('system_') || rid.startsWith('demo_')) continue;
           const nextDateStr = r.next_visit_date || (r.raw_data && r.raw_data.nextVisitDate) || '';
           const parsedYMD = extractYMD(nextDateStr);
 

@@ -432,6 +432,145 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* 🚀 맞춤 샘플 리포트 & 영업 멘트 1초 생성기 */
+    .sales-gen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sales-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .sales-input,
+    .sales-select {
+      width: 100%;
+      padding: 11px 13px;
+      background: #0b0f19;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: #f8fafc;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .sales-input:focus,
+    .sales-select:focus {
+      border-color: #38bdf8;
+    }
+
+    .sales-btn-primary {
+      background: linear-gradient(135deg, #fee500 0%, #facc15 100%);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(254, 229, 0, 0.25);
+      transition: all 0.2s;
+    }
+
+    .sales-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(254, 229, 0, 0.4);
+    }
+
+    .sales-btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .sales-result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background: #0b0f19;
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+    }
+
+    .sales-link-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sales-link-pill {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      color: #38bdf8;
+      font-size: 13px;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .sales-tab-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .sales-tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sales-tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .sales-textarea {
+      width: 100%;
+      min-height: 185px;
+      padding: 14px;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      color: #f1f5f9;
+      font-size: 13.5px;
+      line-height: 1.65;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    @media (max-width: 900px) {
+      .sales-gen-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sales-gen-grid .sales-field {
+        grid-column: auto !important;
+      }
+    }
   </style>
 </head>
 
@@ -615,6 +754,86 @@
       </div>
     </div>
 
+    <!-- 🚀 맞춤 샘플 리포트 & 1:1 영업 멘트 1초 생성기 -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title">🚀 맞춤 샘플 리포트 &amp; 1:1 영업 멘트 1초 생성기</h2>
+        <span style="font-size: 12.5px; color: #38bdf8; font-weight: 700;">영업용 데모 · 누적 통계/자동 발송 제외</span>
+      </div>
+
+      <div class="sales-gen-grid">
+        <div class="sales-field">
+          <label for="sgHospitalName">병원명 *</label>
+          <input type="text" id="sgHospitalName" class="sales-input" placeholder="예: 박창규심장내과의원">
+        </div>
+        <div class="sales-field">
+          <label for="sgDoctorName">원장님 성함 (선택)</label>
+          <input type="text" id="sgDoctorName" class="sales-input" placeholder="예: 박창규 원장 (비우면 '대표 원장')">
+        </div>
+        <div class="sales-field">
+          <label for="sgDepartment">진료과 *</label>
+          <select id="sgDepartment" class="sales-select">
+            <option value="내과">내과 (심장·호흡기·만성질환)</option>
+            <option value="소아청소년과">소아청소년과</option>
+            <option value="정형외과/재활의학과">정형외과 / 재활의학과</option>
+            <option value="이비인후과">이비인후과</option>
+            <option value="피부과/가정의학과">피부과 / 가정의학과</option>
+            <option value="한의원">한의원</option>
+          </select>
+        </div>
+        <div class="sales-field">
+          <label for="sgReviewNote">리뷰 현황 메모 (선택)</label>
+          <input type="text" id="sgReviewNote" class="sales-input" placeholder="예: 영수증 리뷰 14개 / 3개월 전 멈춤">
+        </div>
+        <div class="sales-field" style="grid-column: span 2;">
+          <label for="sgPlaceUrl">해당 병원 네이버 플레이스 링크 (선택 · 넣으면 리포트 하단 리뷰 버튼에 연결됨!)</label>
+          <input type="url" id="sgPlaceUrl" class="sales-input" placeholder="예: https://map.naver.com/p/entry/place/1383921197">
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <button type="button" id="btnGenerateSalesSample" class="sales-btn-primary" onclick="handleGenerateSalesSample()">
+          ⚡ 맞춤 샘플 링크 &amp; 멘트 1초 생성
+        </button>
+        <span style="font-size: 12px; color: #94a3b8;">
+          생성 버튼을 누르면 해당 병원 이름이 박힌 실제 리포트 링크와 3가지 버전의 영업 멘트가 즉시 만들어집니다.
+        </span>
+      </div>
+
+      <div id="sgResultBox" class="sales-result-box">
+        <div class="sales-link-row">
+          <div id="sgGeneratedUrl" class="sales-link-pill">-</div>
+          <a id="sgPreviewLink" href="#" target="_blank" rel="noopener noreferrer"
+            style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap;">
+            🔗 새 창 미리보기
+          </a>
+          <button type="button" id="btnCopySalesUrl" class="sales-tab-btn" onclick="copySalesText('url')">
+            📋 링크 복사
+          </button>
+        </div>
+
+        <div class="sales-tab-row">
+          <button type="button" class="sales-tab-btn active" id="sgTabShort" onclick="switchSalesMsgMode('short')">
+            💬 DM · 톡톡 · 카톡용 (짧은 4줄)
+          </button>
+          <button type="button" class="sales-tab-btn" id="sgTabFormal" onclick="switchSalesMsgMode('formal')">
+            📩 블로그 · 홈페이지 · 이메일용 (정중형)
+          </button>
+          <button type="button" class="sales-tab-btn" id="sgTabStale" onclick="switchSalesMsgMode('stale')">
+            ⏰ 리뷰 멈춘 병원용 (3개월+ 경과 강조)
+          </button>
+        </div>
+
+        <textarea id="sgMessageOutput" class="sales-textarea"></textarea>
+
+        <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" id="btnCopySalesMsg" class="sales-btn-primary" style="padding: 10px 20px; font-size: 13.5px;" onclick="copySalesText('msg')">
+            📋 영업 멘트 원클릭 복사
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 하단 시스템 및 인프라 현황 -->
     <div class="section-card">
       <div class="section-header">
@@ -794,7 +1013,10 @@
         if (repRes.ok) {
           const reps = await repRes.json();
           if (Array.isArray(reps)) {
-            totalReportsCount = reps.filter(r => !String(r.id || '').startsWith('system_')).length;
+            totalReportsCount = reps.filter(r => {
+              const rid = String(r.id || '');
+              return !rid.startsWith('system_') && !rid.startsWith('demo_');
+            }).length;
           }
         }
       } catch (e) { }
@@ -1135,6 +1357,252 @@
     function handleMasterLogout() {
       sessionStorage.removeItem('todak_master_authenticated');
       checkMasterAuth();
+    }
+
+    // 🚀 맞춤 샘플 리포트 & 영업 멘트 1초 생성기 로직
+    const SALES_DEMO_VIDEO_URL = 'https://youtu.be/g_JHdzfF9XQ';
+    const SALES_DEPT_PRESETS = {
+      '내과': {
+        patientName: '김민수 님 (만 54세)',
+        diagnosisSummary: '최근 혈압이 평소보다 높게 측정되고 목 주변 뻐근함과 피로감이 동반되어 혈압 및 기본 혈액 경과를 확인해 드렸습니다. 약물 복용 시간을 일정하게 맞추고 염분 섭취를 조금 줄이면 충분히 안정적으로 관리됩니다.',
+        medicationGuide: '아침 식후 30분, 처방해 드린 혈압약 1정을 매일 같은 시간에 꾸준히 복용해 주세요. 임의로 중단하지 마시고 어지럼증이 느껴지면 메모해 오시면 좋습니다.',
+        nextVisitNotice: '혈압 수첩 기록 확인 및 약 처방 조정 (2주 뒤 경과 관찰)',
+        lifestyleCare: [
+          '아침·저녁 편안히 앉은 상태에서 혈압을 재서 스마트폰에 기록해 두세요.',
+          '국물 음식·짠 반찬을 절반으로 줄이고, 하루 20~30분 가볍게 걸어주세요.',
+          '충분한 수면과 수분 섭취로 혈관 피로를 줄여주시는 것이 좋습니다.'
+        ],
+        warmMessage: '바쁘신 와중에도 건강 챙기러 내원해 주셔서 감사합니다. 꾸준히 관리하시면 훨씬 가벼워지실 테니 다음 진료 때 뵙겠습니다!'
+      },
+      '소아청소년과': {
+        patientName: '박지우 어린이 (만 5세)',
+        diagnosisSummary: '콧물과 목 부음, 미열 증상이 있어 인후와 귀·호흡기 청진을 꼼꼼히 확인했습니다. 다행히 폐 소리는 깨끗한 초기 감기 단계여서 열 조절과 목 염증 완화 위주로 부드러운 약을 처방해 드렸습니다.',
+        medicationGuide: '처방된 시럽과 가루약은 식후 하루 3회 먹여주시고, 해열제는 체온이 38.0℃ 이상이거나 아이가 축 처질 때만 최소 4시간 간격으로 복용해 주세요.',
+        nextVisitNotice: '고열이 3일 이상 지속되거나 기침이 심해지면 바로 재내원해 주세요.',
+        lifestyleCare: [
+          '미지근한 물이나 보리차를 조금씩 자주 마시게 해 목을 촉촉하게 해주세요.',
+          '실내 습도는 50~60%, 온도는 22~24℃로 맞춰주시면 밤 기침이 덜합니다.',
+          '열이 오를 때는 옷을 얇게 입히고 손발만 따뜻하게 유지해 주세요.'
+        ],
+        warmMessage: '아이가 진료실에서 씩씩하게 잘 참아주었네요! 집에서 푹 쉬면 금방 씩씩해질 거니 너무 걱정 마세요 어머님 :)'
+      },
+      '정형외과/재활의학과': {
+        patientName: '이성호 님 (만 47세)',
+        diagnosisSummary: '오래 앉아 계실 때 허리 주변 근육이 뭉치면서 오른쪽 골반 쪽으로 뻐근함이 이어지는 급성 근긴장 상태입니다. 뼈에는 큰 이상이 없어 염증을 가라앉히고 뭉친 근육을 풀어주는 치료를 진행했습니다.',
+        medicationGuide: '근육이완제 및 소염진통제는 속 쓰림 예방을 위해 반드시 식사 직후 복용해 주세요. 약 드신 후 살짝 졸릴 수 있으니 장거리 운전 전에는 주의해 주세요.',
+        nextVisitNotice: '물리·도수치료 경과 확인 및 코어 스트레칭 지도',
+        lifestyleCare: [
+          '1시간 앉아 계실 때마다 3분씩 일어나 가볍게 허리를 펴주세요.',
+          '통증이 남아있는 2~3일간은 무거운 물건을 들거나 과격한 허리 비틀기는 피해 주세요.',
+          '잠들기 전 아픈 부위에 15분 정도 따뜻한 온찜질을 해주시면 훨씬 편안합니다.'
+        ],
+        warmMessage: '일하시느라 몸 챙기기 힘드셨을 텐데 오늘 치료 잘 받으셨습니다. 며칠만 자세 신경 써주시면 금방 가벼워지실 거예요!'
+      },
+      '이비인후과': {
+        patientName: '최서연 님 (만 33세)',
+        diagnosisSummary: '목 따가움과 맑은 콧물, 코막힘 증상으로 내시경 검사를 진행한 결과 비강 점막이 부어 있고 초기 인후두 염증이 확인되었습니다. 점막 부기를 가라앉히고 불편감을 빠르게 줄이는 방향으로 처방했습니다.',
+        medicationGuide: '식후 30분 하루 3회 처방약을 드시고, 코 세척액은 아침·저녁 미지근한 생리식염수로 가볍게 사용해 주세요. 항히스타민 성분으로 약간 졸릴 수 있습니다.',
+        nextVisitNotice: '코막힘·목 통증 호전 여부 확인 (4일 뒤 경과 관찰)',
+        lifestyleCare: [
+          '찬물이나 아이스 음료 대신 따뜻한 물을 자주 마셔 목 점막을 보호해 주세요.',
+          '외출 시 마스크를 착용해 찬 공기와 건조한 먼지를 막아주시면 회복이 빠릅니다.',
+          '코를 너무 세게 풀면 귀로 압력이 갈 수 있으니 한쪽씩 살살 풀어주세요.'
+        ],
+        warmMessage: '환절기라 목과 코가 많이 예민해지셨을 텐데, 약 잘 챙겨 드시고 따뜻하게 주무세요. 빠른 쾌유를 응원합니다!'
+      },
+      '피부과/가정의학과': {
+        patientName: '정하은 님 (만 38세)',
+        diagnosisSummary: '피로 누적과 건조함으로 피부 장벽이 일시적으로 예민해져 붉어짐과 가려움이 올라온 상태입니다. 자극을 진정시키고 무너진 장벽을 빠르게 회복시키는 연고와 내복약을 함께 처방해 드렸습니다.',
+        medicationGuide: '연고는 하루 2회(아침·저녁) 세안 후 물기를 가볍게 닦아낸 뒤 얇게 펴 발라주시고, 내복약은 식후 하루 2회 꾸준히 드세요.',
+        nextVisitNotice: '가려움증 및 피부 진정 상태 확인 (1주 뒤 경과 관찰)',
+        lifestyleCare: [
+          '당분간 스크럽제·각질 제거제나 뜨거운 물 샤워는 피해 주세요.',
+          '세안 후 3분 안에 순한 보습제를 충분히 발라 수분이 날아가지 않게 잡아주세요.',
+          '손으로 긁거나 만지면 염증이 번질 수 있으니 가려울 땐 냉찜질을 살짝 해주세요.'
+        ],
+        warmMessage: '피부가 보내는 피로 신호를 제때 잘 챙겨 오셨어요! 며칠만 순하게 관리해 주시면 금세 맑고 편안해질 겁니다.'
+      },
+      '한의원': {
+        patientName: '강영숙 님 (만 61세)',
+        diagnosisSummary: '어깨와 목 뒷부분의 기혈 순환이 막히고 근육이 단단하게 굳어 결림과 피로가 쌓인 상태입니다. 침 치료로 뭉친 경혈을 풀어주고 따뜻한 부항·온열 요법으로 혈류를 원활하게 도와드렸습니다.',
+        medicationGuide: '처방해 드린 한방 과립제(또는 탕약)는 식후 30분 따뜻한 물에 편하게 드세요. 속이 더부룩할 때는 식후 바로 드셔도 무방합니다.',
+        nextVisitNotice: '어깨 가동 범위 및 결림 호전도 확인 (3~4일 뒤 재진)',
+        lifestyleCare: [
+          '오늘 치료 부위는 2~3시간 뒤 가벼운 샤워만 하시고 목욕탕·사우나는 내일부터 이용해 주세요.',
+          '찬 음식과 카페인을 줄이시고 따뜻한 생강차·대추차를 드시면 순환에 좋습니다.',
+          '잠들기 전 어깨를 천천히 크게 돌리는 스트레칭을 5회만 해주세요.'
+        ],
+        warmMessage: '오늘 몸과 마음의 긴장을 내려놓으시고 푹 쉬시길 바랍니다. 다음 내원 시 한결 편안해진 모습으로 뵙겠습니다!'
+      }
+    };
+
+    let lastSalesSampleContext = null;
+    let currentSalesMsgMode = 'short';
+
+    function buildSalesMessage(mode, ctx) {
+      const hosp = ctx.hospitalName;
+      const docDisplay = ctx.doctorNameRaw ? `${ctx.doctorNameRaw}님` : '원장님(실장님)';
+      const reviewPhrase = ctx.reviewNote
+        ? `네이버 플레이스를 보니 (${ctx.reviewNote}) 상태라 조금 아쉽더라고요.`
+        : '네이버 플레이스를 보니 진료 평이 정말 좋으신데 영수증 리뷰가 아직 적어서 아쉽더라고요.';
+
+      if (mode === 'formal') {
+        return `안녕하세요, ${hosp} ${docDisplay}.
+병·의원 전용 AI 진료 요약 및 환자 케어 도구 '토닥토닥노트'를 직접 만들고 있는 개발자입니다. (마케팅 대행사가 아닙니다!)
+
+${reviewPhrase}
+진료실에서 원장님이 정성껏 설명해 주신 내용을 환자가 수납·귀가할 때쯤 카카오톡 리포트로 자동 발송하고, 하단의 [네이버 영수증 리뷰 남기기] 버튼으로 자연스럽게 실제 방문자 리뷰와 재방문율을 높여드리는 도구를 만들어 인사드렸습니다.
+
+말로만 설명드리기보다 직접 눈으로 보시는 게 빠를 것 같아, ${hosp} 전용으로 환자 카톡 샘플 리포트를 미리 1건 만들어 보았습니다.
+
+👉 ${hosp} 맞춤 샘플 리포트: ${ctx.sampleUrl}
+👉 1분 실제 시연 영상: ${SALES_DEMO_VIDEO_URL}
+
+현재 선착순 얼리버드 7일 무료체험(카드 등록 없음)을 운영 중이며, 도입 의향이 있으시면 원격으로 5분 만에 무료 세팅까지 직접 도와드리고 있습니다. 편하실 때 링크 한 번만 눌러봐 주세요. 감사합니다!`;
+      }
+
+      if (mode === 'stale') {
+        const staleMention = ctx.reviewNote
+          ? `(${ctx.reviewNote})`
+          : '최근 방문자 리뷰 등록이 몇 달째 멈춰 있는 상태';
+        return `${hosp} ${docDisplay} 안녕하세요! 마케팅 대행사가 아니라 프로그램 직접 만든 개발자입니다.
+플레이스 확인 중 ${staleMention}인 점이 아쉬워서, 진료 후 환자 카톡으로 맞춤 진료노트가 날아가고 자연스럽게 영수증 리뷰까지 이어지는 ${hosp} 전용 샘플을 1건 만들어 봤습니다.
+👉 ${hosp} 샘플 보기: ${ctx.sampleUrl}
+👉 1분 시연 영상: ${SALES_DEMO_VIDEO_URL}
+마음에 드시면 카드 등록 없는 7일 무료체험으로 5분 만에 무료 세팅 도와드릴게요!`;
+      }
+
+      // 기본값: short (DM · 톡톡 · 카톡용)
+      return `${hosp} ${docDisplay} 안녕하세요! 마케팅 대행사가 아니라 프로그램 직접 만든 개발자입니다.
+${reviewPhrase} 그래서 ${hosp} 이름으로 환자 카톡에 날아가는 AI 진료 리포트 샘플을 미리 만들어 봤습니다.
+👉 ${hosp} 샘플 보기: ${ctx.sampleUrl}
+👉 1분 시연 영상: ${SALES_DEMO_VIDEO_URL}
+마음에 드시면 카드 등록 없는 7일 무료체험 세팅도 원격으로 5분 만에 직접 도와드리겠습니다!`;
+    }
+
+    function switchSalesMsgMode(mode) {
+      currentSalesMsgMode = mode;
+      const tabMap = {
+        short: 'sgTabShort',
+        formal: 'sgTabFormal',
+        stale: 'sgTabStale'
+      };
+      Object.keys(tabMap).forEach(k => {
+        const el = document.getElementById(tabMap[k]);
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      if (lastSalesSampleContext) {
+        const ta = document.getElementById('sgMessageOutput');
+        if (ta) ta.value = buildSalesMessage(mode, lastSalesSampleContext);
+      }
+    }
+
+    async function handleGenerateSalesSample() {
+      const hospName = (document.getElementById('sgHospitalName')?.value || '').trim();
+      const docNameRaw = (document.getElementById('sgDoctorName')?.value || '').trim();
+      const dept = document.getElementById('sgDepartment')?.value || '내과';
+      const reviewNote = (document.getElementById('sgReviewNote')?.value || '').trim();
+      const placeUrl = (document.getElementById('sgPlaceUrl')?.value || '').trim();
+
+      if (!hospName) {
+        alert('병원명을 입력해 주세요! (예: 박창규심장내과의원)');
+        document.getElementById('sgHospitalName')?.focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnGenerateSalesSample');
+      const originalText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.textContent = '⏳ 맞춤 샘플 생성 중...';
+        btn.disabled = true;
+      }
+
+      try {
+        const preset = SALES_DEPT_PRESETS[dept] || SALES_DEPT_PRESETS['내과'];
+        const demoId = `demo_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        const doctorName = docNameRaw || '대표 원장';
+
+        const reportData = {
+          hospitalName: hospName,
+          doctorName: doctorName,
+          patientName: preset.patientName,
+          diagnosisSummary: preset.diagnosisSummary,
+          medicationGuide: preset.medicationGuide,
+          nextVisitDate: '다음 주 목요일 오전 10:30 (경과 확인)',
+          nextVisitNotice: preset.nextVisitNotice,
+          lifestyleCare: preset.lifestyleCare,
+          warmMessage: preset.warmMessage,
+          naverReviewUrl: placeUrl || '',
+          logoUrl: ''
+        };
+
+        const res = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: demoId, reportData })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || '샘플 리포트 저장 실패');
+        }
+
+        const sampleUrl = `https://todak-note.vercel.app/report.html?id=${demoId}`;
+        lastSalesSampleContext = {
+          hospitalName: hospName,
+          doctorNameRaw: docNameRaw,
+          dept,
+          reviewNote,
+          placeUrl,
+          sampleUrl
+        };
+
+        const urlEl = document.getElementById('sgGeneratedUrl');
+        const previewEl = document.getElementById('sgPreviewLink');
+        const resultBox = document.getElementById('sgResultBox');
+        if (urlEl) urlEl.textContent = sampleUrl;
+        if (previewEl) previewEl.href = sampleUrl;
+        if (resultBox) resultBox.style.display = 'block';
+
+        switchSalesMsgMode(currentSalesMsgMode || 'short');
+      } catch (err) {
+        alert('샘플 생성 중 오류가 발생했습니다: ' + (err.message || '네트워크 오류'));
+      } finally {
+        if (btn) {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    async function copySalesText(type) {
+      const text = type === 'url'
+        ? (document.getElementById('sgGeneratedUrl')?.textContent || '')
+        : (document.getElementById('sgMessageOutput')?.value || '');
+      if (!text || text === '-') return;
+
+      const btnId = type === 'url' ? 'btnCopySalesUrl' : 'btnCopySalesMsg';
+      const btn = document.getElementById(btnId);
+      const origText = btn ? btn.textContent : '';
+
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          btn.textContent = '✅ 복사됨!';
+          setTimeout(() => { btn.textContent = origText; }, 1800);
+        }
+      } catch (e) {
+        const ta = document.getElementById('sgMessageOutput');
+        if (type === 'msg' && ta) {
+          ta.select();
+          document.execCommand('copy');
+          if (btn) {
+            btn.textContent = '✅ 복사됨!';
+            setTimeout(() => { btn.textContent = origText; }, 1800);
+          }
+        } else {
+          alert('복사에 실패했습니다. 직접 드래그해서 복사해 주세요.');
+        }
+      }
     }
 
     // 초기 마스터 보안 인증 검사
