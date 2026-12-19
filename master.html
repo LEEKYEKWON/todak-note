@@ -1439,27 +1439,51 @@
     let lastSalesSampleContext = null;
     let currentSalesMsgMode = 'short';
 
+    function formatSalesDoctorDisplay(raw) {
+      const cleaned = (raw || '').trim();
+      if (!cleaned) return '원장님(담당자님)';
+      const base = cleaned.replace(/\s*(대표)?원장님?$/g, '').trim();
+      return base ? `${base} 원장님` : '원장님(담당자님)';
+    }
+
     function buildSalesMessage(mode, ctx) {
       const hosp = ctx.hospitalName;
-      const docDisplay = ctx.doctorNameRaw ? `${ctx.doctorNameRaw}님` : '원장님(실장님)';
+      const docDisplay = formatSalesDoctorDisplay(ctx.doctorNameRaw);
       const reviewPhrase = ctx.reviewNote
         ? `네이버 플레이스를 보니 (${ctx.reviewNote}) 상태라 조금 아쉽더라고요.`
         : '네이버 플레이스를 보니 진료 평이 정말 좋으신데 영수증 리뷰가 아직 적어서 아쉽더라고요.';
 
       if (mode === 'formal') {
-        return `안녕하세요, ${hosp} ${docDisplay}.
-병·의원 전용 AI 진료 요약 및 환자 케어 도구 '토닥토닥노트'를 직접 만들고 있는 개발자입니다. (마케팅 대행사가 아닙니다!)
+        const reviewNumMatch = (ctx.reviewNote || '').match(/\d+/);
+        const formalReviewLine = reviewNumMatch
+          ? `네이버 플레이스를 보니 리뷰수가 ${reviewNumMatch[0]}건으로 조금 아쉽더라고요.`
+          : '네이버 플레이스를 보니 진료 평이 좋으신데 리뷰수가 아직 적어 조금 아쉽더라고요.';
+        return `${hosp} ${docDisplay} 안녕하세요!
 
-${reviewPhrase}
-진료실에서 원장님이 정성껏 설명해 주신 내용을 환자가 수납·귀가할 때쯤 카카오톡 리포트로 자동 발송하고, 하단의 [네이버 영수증 리뷰 남기기] 버튼으로 자연스럽게 실제 방문자 리뷰와 재방문율을 높여드리는 도구를 만들어 인사드렸습니다.
+안정적으로 리뷰를 쌓아주는 병·의원 전용 AI 진료 요약 서비스
+'토닥토닥노트' 를 만들어 운영하고 있는 개발자 이계권 입니다.
+(마케팅 대행사가 아닙니다)
 
-말로만 설명드리기보다 직접 눈으로 보시는 게 빠를 것 같아, ${hosp} 전용으로 환자 카톡 샘플 리포트를 미리 1건 만들어 보았습니다.
+${formalReviewLine}
+토닥토닥노트는, 진료실에서 원장님이 정성껏 설명해 주신 내용을 환자가 수납·귀가할 때쯤
+카카오톡 리포트로 자동 발송하고, 하단의 [네이버 영수증 리뷰 남기기] 버튼으로
+자연스럽게 실제 방문자 리뷰와 재방문율을 높여드리는 서비스 입니다.
+말로만 설명드리기보다 직접 눈으로 보시는 게 빠를 것 같아서
+${hosp} 전용으로 환자 카톡 샘플 리포트를 미리 1건 만들어 보았습니다.
 
-👉 ${hosp} 맞춤 샘플 리포트: ${ctx.sampleUrl}
-👉 1분 실제 시연 영상: ${SALES_DEMO_VIDEO_URL}
+👉 ${hosp} 맞춤 샘플 리포트:
+${ctx.sampleUrl}
+(이와 같은 리포트가 환자의 카톡으로 발송됩니다.)
 
-현재 선착순 얼리버드 7일 무료체험(카드 등록 없음)을 운영 중입니다. 별도 설치나 세팅 없이 30초 회원가입만 하시면 진료실 화면이 바로 열려 즉시 사용해 보실 수 있습니다. 편하실 때 아래 링크도 한 번 살펴봐 주세요!
-👉 7일 무료체험 바로가기: https://todak-note.vercel.app`;
+👉 실제 시연 영상: ${SALES_DEMO_VIDEO_URL}
+
+현재 선착순 얼리버드 할인 중이며 7일 무료체험(카드 등록 없음) 가능합니다.
+별도 설치나 세팅 없이 30초 회원가입만 하시면 진료실 화면이 바로 열려 즉시 사용해 보실 수 있습니다.
+편하실 때 아래 링크도 한 번 살펴봐 주세요!
+
+👉 7일 무료체험 바로가기: https://todak-note.vercel.app
+
+감사합니다.`;
       }
 
       if (mode === 'stale') {
