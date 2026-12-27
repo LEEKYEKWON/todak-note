@@ -1163,7 +1163,7 @@
         </div>
 
         <div class="mic-control-box" id="micBox">
-          <button class="mic-btn" id="micBtn" title="진료 녹음 시작 (F9)">🎙️</button>
+          <button class="mic-btn" id="micBtn" title="실시간 타이핑 시작 (F9)">🎙️</button>
           <div class="record-status-text" id="recordStatus" style="font-weight: 700; font-size: 15px;">
             [마이크 클릭] 또는 [F9]를 누르고 진료를 시작하세요.
           </div>
@@ -1866,7 +1866,7 @@
       recognition.onstart = () => {
         isRecording = true;
         micBtn.classList.add('active');
-        micBtn.title = '진료 녹음 종료 (F9)';
+        micBtn.title = '실시간 타이핑 종료 (F9)';
         micBox.classList.add('recording');
         recordStatus.innerHTML = '🔴 <strong>실시간 타이핑 중...</strong> [클릭 또는 F9로 종료]';
       };
@@ -1911,7 +1911,7 @@
 
         isRecording = false;
         micBtn.classList.remove('active');
-        micBtn.title = '진료 녹음 시작 (F9)';
+        micBtn.title = '실시간 타이핑 시작 (F9)';
         micBox.classList.remove('recording');
       };
 
@@ -1939,9 +1939,9 @@
         try { recognition.stop(); } catch (e) { }
         isRecording = false;
         micBtn.classList.remove('active');
-        micBtn.title = '진료 녹음 시작 (F9)';
+        micBtn.title = '실시간 타이핑 시작 (F9)';
         micBox.classList.remove('recording');
-        recordStatus.innerHTML = '녹음 완료! <strong>AI 분석을 시작합니다... ⏳</strong>';
+        recordStatus.innerHTML = '<strong>AI가 요약 정리를 시작합니다... ⏳</strong>';
         setTimeout(triggerAnalyzeDirectly, 300);
       }
     }
@@ -1952,7 +1952,7 @@
       text = text.replace('진료실 대화가 여기에 실시간으로 기록됩니다...', '').trim();
 
       if (!text || text.length < 10) {
-        alert("기록된 대화 내용이 너무 짧습니다!\n진료실 대화가 충분히 녹음되었는지 확인해 주세요. (최소 10자 이상)");
+        alert("기록된 대화 내용이 너무 짧습니다!\n진료실 대화가 충분한지 확인해 주세요. (최소 10자 이상)");
         recordStatus.innerText = '대화 내용이 부족합니다.';
         return;
       }
@@ -2007,7 +2007,7 @@
         // 🧠 AI의 진료 대화 유효성 검증 실패 처리 (플래그가 false이거나, 주요 요약 내용이 완전히 공란인 경우 차단)
         if (data.isMedicalDialogue === false || (!normSummary && !normMed)) {
           recordStatus.innerHTML = '<span style="color:#e11d48; font-weight:bold;">⚠️ 유효한 진료 대화가 확인되지 않았습니다.</span>';
-          alert("📢 [진료 내용 확인 불가]\n\n" + (data.reason || "녹음된 대화에서 환자의 증상이나 진료 내용을 확인할 수 없습니다.") + "\n\n직원 간의 업무 대화나 단순 일상 대화가 아닌, 실제 환자 진료 내용을 녹음해 주세요.");
+          alert("📢 [진료 내용 확인 불가]\n\n" + (data.reason || "기록된 대화에서 환자의 증상이나 진료 내용을 확인할 수 없습니다.") + "\n\n직원 간의 업무 대화나 단순 일상 대화가 아닌, 실제 환자 진료 내용을 입력해 주세요.");
           return;
         }
 
@@ -2325,7 +2325,7 @@
 
     async function sendToDeskQueue() {
       if (!parsedResult) {
-        alert("⚠️ 먼저 진료 녹음을 진행하거나 [텍스트 직접 입력 시 수동 요약]을 완료해 주세요.");
+        alert("⚠️ 먼저 실시간 타이핑을 진행하거나 [텍스트 직접 입력 시 수동 요약]을 완료해 주세요.");
         return;
       }
       const pNameOnly = document.getElementById('patientName').value.trim();
@@ -2480,7 +2480,7 @@
 
     async function sendReport(delayMode = 0) {
       if (!parsedResult) {
-        alert("⚠️ 먼저 진료 녹음을 진행하거나 [텍스트 직접 입력 시 수동 요약]을 완료해 주세요.");
+        alert("⚠️ 먼저 실시간 타이핑을 진행하거나 [텍스트 직접 입력 시 수동 요약]을 완료해 주세요.");
         return;
       }
       const pNameOnly = document.getElementById('patientName').value.trim();
