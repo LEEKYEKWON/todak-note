@@ -1139,7 +1139,7 @@
         <div class="section-title">
           <span>🩺 진료 대화 자동 타이핑 및 요약</span>
         </div>
-        <span class="shortcut-guide-text">단축키: <strong>[F9]</strong> 녹음 시작/종료</span>
+        <span class="shortcut-guide-text">단축키: <strong>[F9]</strong> 타이핑 시작/종료</span>
       </div>
 
       <div class="card">
@@ -1868,7 +1868,7 @@
         micBtn.classList.add('active');
         micBtn.title = '진료 녹음 종료 (F9)';
         micBox.classList.add('recording');
-        recordStatus.innerHTML = '🔴 <strong>진료 대화 녹음 중...</strong> [클릭 또는 F9로 종료]';
+        recordStatus.innerHTML = '🔴 <strong>실시간 타이핑 중...</strong> [클릭 또는 F9로 종료]';
       };
 
       recognition.onresult = (e) => {
