@@ -1165,7 +1165,7 @@
         <div class="mic-control-box" id="micBox">
           <button class="mic-btn" id="micBtn" title="진료 녹음 시작 (F9)">🎙️</button>
           <div class="record-status-text" id="recordStatus" style="font-weight: 700; font-size: 15px;">
-            [마이크 클릭] 또는 [F9]를 눌러 녹음을 시작하세요.
+            [마이크 클릭] 또는 [F9]를 누르고 진료를 시작하세요.
           </div>
 
           <textarea class="realtime-live-transcript" id="liveTranscript" spellcheck="false"
@@ -2422,7 +2422,7 @@
       if (patientPhoneEl) patientPhoneEl.value = '';
       const liveTr = document.getElementById('liveTranscript');
       if (liveTr) liveTr.value = '';
-      document.getElementById('recordStatus').innerHTML = '[마이크 클릭] 또는 [F9]를 눌러 녹음을 시작하세요.';
+      document.getElementById('recordStatus').innerHTML = '[마이크 클릭] 또는 [F9]를 누르고 진료를 시작하세요.';
       const editSumm = document.getElementById('editSummaryInput');
       if (editSumm) editSumm.value = '';
       const editMed = document.getElementById('editMedInput');
