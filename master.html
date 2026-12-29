@@ -76,10 +76,10 @@
       gap: 28px;
     }
 
-    /* 통계 카드 4종 */
+    /* 통계 카드 5종 */
     .metric-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 18px;
     }
 
@@ -681,6 +681,19 @@
         </div>
         <div class="metric-sub" id="statSolapiNotice">조회 중...</div>
       </div>
+
+      <!-- 5. 홈페이지 방문자 통계 -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">홈페이지 방문자</span>
+          <span class="metric-icon">👀</span>
+        </div>
+        <div class="metric-value-row">
+          <span id="statVisitorToday" class="metric-val">-</span>
+          <span class="metric-unit">명 (오늘)</span>
+        </div>
+        <div class="metric-sub" id="statVisitorSub">어제 -명 · 누적 -명</div>
+      </div>
     </div>
 
     <!-- 🌟 선착순 50명 얼리버드 현황판 & 원클릭 정가 전환 스위치 -->
@@ -1036,6 +1049,42 @@
 
       // 3. 솔라피 실제 계정 잔액 실시간 조회
       fetchSolapiRealBalance();
+
+      // 4. 홈페이지 방문자 통계 조회
+      fetchVisitorStats();
+    }
+
+    async function fetchVisitorStats() {
+      const todayEl = document.getElementById('statVisitorToday');
+      const subEl = document.getElementById('statVisitorSub');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/reports?id=eq.system_visitor_stats&select=data&_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          const stats = (Array.isArray(rows) && rows.length > 0 && rows[0].data) ? rows[0].data : { total: 0, daily: {} };
+          const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+          const todayKST = kstNow.toISOString().slice(0, 10);
+          const yestKST = new Date(kstNow.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const daily = (stats.daily && typeof stats.daily === 'object') ? stats.daily : {};
+          const todayCnt = Number(daily[todayKST] || 0);
+          const yestCnt = Number(daily[yestKST] || 0);
+          const totalCnt = Number(stats.total || 0);
+
+          if (todayEl) todayEl.textContent = todayCnt.toLocaleString();
+          if (subEl) subEl.textContent = `어제 ${yestCnt.toLocaleString()}명 · 누적 ${totalCnt.toLocaleString()}명`;
+          return;
+        }
+      } catch (e) {
+        console.warn('방문자 통계 조회 실패:', e);
+      }
+      if (todayEl) todayEl.textContent = '0';
+      if (subEl) subEl.textContent = '어제 0명 · 누적 0명';
     }
 
     async function fetchSolapiRealBalance() {

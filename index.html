@@ -1788,6 +1788,66 @@
         }
       } catch (e) { }
     })();
+
+    // 👀 홈페이지 방문자 통계 수집 (하루 1세션 1회 카운트)
+    (async function trackLandingVisitor() {
+      try {
+        const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        const todayKST = kstNow.toISOString().slice(0, 10);
+        const visitKey = `todak_visited_${todayKST}`;
+        if (sessionStorage.getItem(visitKey)) return;
+
+        const SB_URL = 'https://fabzvobawvtsdprixmyf.supabase.co';
+        const SB_KEY = 'sb_publishable_h8kmyQtu5Q25wDiIHv3ZiQ_oiOCAc8O';
+        const headers = {
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Content-Type': 'application/json'
+        };
+
+        const getRes = await fetch(`${SB_URL}/rest/v1/reports?id=eq.system_visitor_stats&select=data`, {
+          cache: 'no-store',
+          headers
+        });
+        let stats = { total: 0, daily: {} };
+        let exists = false;
+        if (getRes.ok) {
+          const rows = await getRes.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+            exists = true;
+            stats = {
+              total: Number(rows[0].data.total || 0),
+              daily: (rows[0].data.daily && typeof rows[0].data.daily === 'object') ? { ...rows[0].data.daily } : {}
+            };
+          }
+        }
+
+        stats.total += 1;
+        stats.daily[todayKST] = Number(stats.daily[todayKST] || 0) + 1;
+
+        // 최근 30일치만 유지
+        const keys = Object.keys(stats.daily).sort();
+        if (keys.length > 30) {
+          keys.slice(0, keys.length - 30).forEach(k => delete stats.daily[k]);
+        }
+
+        const saveRes = exists
+          ? await fetch(`${SB_URL}/rest/v1/reports?id=eq.system_visitor_stats`, {
+              method: 'PATCH',
+              headers,
+              body: JSON.stringify({ data: stats })
+            })
+          : await fetch(`${SB_URL}/rest/v1/reports`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ id: 'system_visitor_stats', data: stats })
+            });
+
+        if (saveRes.ok) {
+          sessionStorage.setItem(visitKey, '1');
+        }
+      } catch (e) { }
+    })();
   </script>
 </body>
 
