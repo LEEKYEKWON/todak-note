@@ -1795,7 +1795,7 @@
         const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
         const todayKST = kstNow.toISOString().slice(0, 10);
         const visitKey = `todak_visited_${todayKST}`;
-        if (sessionStorage.getItem(visitKey)) return;
+        if (localStorage.getItem(visitKey)) return;
 
         const getRes = await fetch(`/api/report?id=system_visitor_stats&_t=${Date.now()}`, {
           cache: 'no-store'
@@ -1827,7 +1827,7 @@
         });
 
         if (saveRes.ok) {
-          sessionStorage.setItem(visitKey, '1');
+          localStorage.setItem(visitKey, '1');
         }
       } catch (e) { }
     })();
