@@ -1063,7 +1063,7 @@
         });
         if (res.ok) {
           const resData = await res.json();
-          const stats = (resData && (resData.reportData || resData.data)) || { total: 0, daily: {} };
+          const stats = (resData && typeof resData === 'object') ? resData : { total: 0, daily: {} };
           const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
           const todayKST = kstNow.toISOString().slice(0, 10);
           const yestKST = new Date(kstNow.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

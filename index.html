@@ -1803,11 +1803,10 @@
         let stats = { total: 0, daily: {} };
         if (getRes.ok) {
           const resData = await getRes.json();
-          const d = resData && (resData.reportData || resData.data);
-          if (d) {
+          if (resData && typeof resData === 'object' && ('total' in resData || 'daily' in resData)) {
             stats = {
-              total: Number(d.total || 0),
-              daily: (d.daily && typeof d.daily === 'object') ? { ...d.daily } : {}
+              total: Number(resData.total || 0),
+              daily: (resData.daily && typeof resData.daily === 'object') ? { ...resData.daily } : {}
             };
           }
         }
