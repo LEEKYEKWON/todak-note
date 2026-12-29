@@ -1058,16 +1058,12 @@
       const todayEl = document.getElementById('statVisitorToday');
       const subEl = document.getElementById('statVisitorSub');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/reports?id=eq.system_visitor_stats&select=data&_t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`
-          }
+        const res = await fetch(`/api/report?id=system_visitor_stats&_t=${Date.now()}`, {
+          cache: 'no-store'
         });
         if (res.ok) {
-          const rows = await res.json();
-          const stats = (Array.isArray(rows) && rows.length > 0 && rows[0].data) ? rows[0].data : { total: 0, daily: {} };
+          const resData = await res.json();
+          const stats = (resData && (resData.reportData || resData.data)) || { total: 0, daily: {} };
           const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
           const todayKST = kstNow.toISOString().slice(0, 10);
           const yestKST = new Date(kstNow.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
